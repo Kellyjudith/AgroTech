@@ -428,6 +428,10 @@ private object UiStrings {
         "Guías y manuales" to arrayOf("Guides and manuals", "Guias e manuais"),
         "CENTRO DE AYUDA" to arrayOf("HELP CENTER", "CENTRAL DE AJUDA"),
         "Cargando ganado desde la nube..." to arrayOf("Loading livestock from the cloud...", "Carregando gado da nuvem..."),
+        "Editar personal" to arrayOf("Edit staff", "Editar pessoal"),
+        "Eliminar trabajador" to arrayOf("Delete worker", "Excluir trabalhador"),
+        "¿Seguro que quieres eliminar a {0}? Esta acción no se puede deshacer." to arrayOf("Are you sure you want to delete {0}? This action cannot be undone.", "Tem certeza de que deseja excluir {0}? Esta ação não pode ser desfeita."),
+        "Cargando personal desde la nube..." to arrayOf("Loading staff from the cloud...", "Carregando pessoal da nuvem..."),
         "Estamos preparando este contenido. Estará disponible en una próxima versión." to arrayOf("We are preparing this content. It will be available in an upcoming version.", "Estamos preparando este conteúdo. Ele estará disponível em uma próxima versão."),
     )
 }

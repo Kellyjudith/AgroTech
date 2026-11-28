@@ -42,11 +42,13 @@ private val roles get() = listOf(
 )
 
 @Composable
-fun AddStaffScreen(onBack: () -> Unit, onSaved: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var role by remember { mutableStateOf(roles.first()) }
-    var phone by remember { mutableStateOf("") }
-    var active by remember { mutableStateOf(true) }
+fun AddStaffScreen(onBack: () -> Unit, onSaved: () -> Unit, workerId: String? = null) {
+    // Si llega un id, la pantalla funciona en modo edición
+    val editing = workerId?.let { WorkerRepository.getById(it) }
+    var name by remember { mutableStateOf(editing?.name ?: "") }
+    var role by remember { mutableStateOf(editing?.role ?: roles.first()) }
+    var phone by remember { mutableStateOf(editing?.phone ?: "") }
+    var active by remember { mutableStateOf(editing?.active ?: true) }
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -59,7 +61,7 @@ fun AddStaffScreen(onBack: () -> Unit, onSaved: () -> Unit) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Volver"))
             }
-            Text(tr("Agregar personal"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(if (editing != null) tr("Editar personal") else tr("Agregar personal"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(16.dp))
 
@@ -117,11 +119,15 @@ fun AddStaffScreen(onBack: () -> Unit, onSaved: () -> Unit) {
                 if (name.isBlank()) {
                     error = tr("El nombre es obligatorio")
                 } else {
-                    WorkerRepository.add(name.trim(), role, phone, active)
+                    if (editing != null) {
+                        WorkerRepository.update(editing.id, name.trim(), role, phone, active)
+                    } else {
+                        WorkerRepository.add(name.trim(), role, phone, active)
+                    }
                     onSaved()
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text(tr("GUARDAR PERSONAL")) }
+        ) { Text(if (editing != null) tr("GUARDAR CAMBIOS") else tr("GUARDAR PERSONAL")) }
     }
 }

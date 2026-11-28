@@ -235,7 +235,7 @@ fun HistoryScreen(onBack: () -> Unit, onBell: () -> Unit, onFullMap: () -> Unit)
                 }
                 entries.forEachIndexed { i, a ->
                     val worker = WorkerRepository.workers.firstOrNull { it.name == a.workerName }
-                        ?: Worker("0", a.workerName, "", a.status, "", "", 0, 0f, 0f, "")
+                        ?: Worker("0", a.workerName, "", a.status, "", null, 0, 0f, 0f, "")
                     TimelineItem(worker.copy(status = a.status), a.time, a.text, a.place, isLast = i == entries.lastIndex)
                 }
             }

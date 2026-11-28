@@ -7,6 +7,8 @@ import com.tuapp.agrotech.ui.theme.AgroSurface
 import com.tuapp.agrotech.ui.common.tr
 import com.tuapp.agrotech.ui.common.PlaceholderScreen
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CameraAlt
@@ -21,6 +23,13 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import com.tuapp.agrotech.ui.theme.AgroBg
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -88,6 +97,7 @@ object MainRoutes {
     const val STAFF_CALL = "staff_call/{id}"
     const val STAFF_CHAT = "staff_chat/{id}"
     const val STAFF_ADD = "staff_add"
+    const val STAFF_EDIT = "staff_edit/{id}"
     const val STAFF_HISTORY = "staff_history"
     const val MAP_FULL = "map_full"
 }
@@ -102,7 +112,7 @@ fun MainScaffold(onLogout: () -> Unit) {
     )
     val rfidSubRoutes = setOf(MainRoutes.ANIMAL_ADD, MainRoutes.ANIMAL_DETAIL, MainRoutes.ANIMAL_EDIT)
     val mapSubRoutes = setOf(
-        MainRoutes.STAFF_DETAIL, MainRoutes.STAFF_CHAT, MainRoutes.STAFF_ADD, MainRoutes.STAFF_HISTORY
+        MainRoutes.STAFF_DETAIL, MainRoutes.STAFF_CHAT, MainRoutes.STAFF_ADD, MainRoutes.STAFF_EDIT, MainRoutes.STAFF_HISTORY
     )
     val profileSubRoutes = setOf(
         MainRoutes.EDIT_PROFILE, MainRoutes.SECURITY, MainRoutes.TERMS, MainRoutes.ALERT_SOUNDS,
@@ -152,10 +162,15 @@ fun MainScaffold(onLogout: () -> Unit) {
         NavHost(
             navController = nav,
             startDestination = BottomTab.Home.route,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
+            // Sin animación de desvanecido al cambiar de pestaña o de pantalla
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
         ) {
             // Inicio
-            composable(BottomTab.Home.route) {
+            screen(BottomTab.Home.route) {
                 HomeScreen(
                     onEmergency = { nav.navigate(MainRoutes.ALERTS) },
                     onNavigate = { route -> goToTab(route) },
@@ -164,7 +179,7 @@ fun MainScaffold(onLogout: () -> Unit) {
             }
 
             // Mapa y Personal
-            composable(BottomTab.Map.route) {
+            screen(BottomTab.Map.route) {
                 MapScreen(
                     onBack = { goToTab(BottomTab.Home.route) },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
@@ -175,23 +190,23 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onAddStaff = { nav.navigate(MainRoutes.STAFF_ADD) }
                 )
             }
-            composable(MainRoutes.STAFF_HISTORY) {
+            screen(MainRoutes.STAFF_HISTORY) {
                 HistoryScreen(
                     onBack = { nav.popBackStack() },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
                     onFullMap = { nav.navigate(MainRoutes.MAP_FULL) }
                 )
             }
-            composable(MainRoutes.MAP_FULL) {
+            screen(MainRoutes.MAP_FULL) {
                 MapFullScreen(onBack = { nav.popBackStack() })
             }
-            composable(MainRoutes.STAFF_ADD) {
+            screen(MainRoutes.STAFF_ADD) {
                 AddStaffScreen(
                     onBack = { nav.popBackStack() },
                     onSaved = { nav.popBackStack() }
                 )
             }
-            composable(MainRoutes.STAFF_DETAIL, arguments = idArg) { entry ->
+            screen(MainRoutes.STAFF_DETAIL, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 StaffDetailScreen(
                     id = id,
@@ -199,17 +214,26 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onCall = { nav.navigate("staff_call/$id") },
                     onChat = { nav.navigate("staff_chat/$id") },
                     onEmergency = { nav.navigate(MainRoutes.ALERTS) },
-                    onShowMap = { goToTab(BottomTab.Map.route) }
+                    onShowMap = { goToTab(BottomTab.Map.route) },
+                    onEdit = { nav.navigate("staff_edit/$id") }
                 )
             }
-            composable(MainRoutes.STAFF_CALL, arguments = idArg) { entry ->
+            screen(MainRoutes.STAFF_EDIT, arguments = idArg) { entry ->
+                val id = entry.arguments?.getString("id") ?: ""
+                AddStaffScreen(
+                    workerId = id,
+                    onBack = { nav.popBackStack() },
+                    onSaved = { nav.popBackStack() }
+                )
+            }
+            screen(MainRoutes.STAFF_CALL, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 CallScreen(
                     onEnd = { nav.popBackStack() },
                     name = WorkerRepository.getById(id)?.name ?: tr("Trabajador")
                 )
             }
-            composable(MainRoutes.STAFF_CHAT, arguments = idArg) { entry ->
+            screen(MainRoutes.STAFF_CHAT, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 val name = WorkerRepository.getById(id)?.name ?: tr("Trabajador")
                 ChatScreen(
@@ -223,7 +247,7 @@ fun MainScaffold(onLogout: () -> Unit) {
             }
 
             // Cámaras
-            composable(BottomTab.Cameras.route) {
+            screen(BottomTab.Cameras.route) {
                 CamerasScreen(
                     onBack = { goToTab(BottomTab.Home.route) },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
@@ -231,13 +255,13 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onEmergency = { nav.navigate(MainRoutes.ALERTS) }
                 )
             }
-            composable(MainRoutes.CAMERA_DETAIL, arguments = idArg) { entry ->
+            screen(MainRoutes.CAMERA_DETAIL, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 CameraDetailScreen(id = id, onBack = { nav.popBackStack() })
             }
 
             // Notificaciones
-            composable(MainRoutes.NOTIFICATIONS) {
+            screen(MainRoutes.NOTIFICATIONS) {
                 NotificationsScreen(
                     onBack = { nav.popBackStack() },
                     onAction = { route -> goToTab(route) }
@@ -245,7 +269,7 @@ fun MainScaffold(onLogout: () -> Unit) {
             }
 
             // RFID / Ganado
-            composable(BottomTab.Rfid.route) {
+            screen(BottomTab.Rfid.route) {
                 RfidScreen(
                     onBack = { goToTab(BottomTab.Home.route) },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
@@ -253,14 +277,14 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onDetail = { id -> nav.navigate("animal/$id") }
                 )
             }
-            composable(MainRoutes.ANIMAL_ADD) {
+            screen(MainRoutes.ANIMAL_ADD) {
                 AnimalAddScreen(
                     animalId = null,
                     onBack = { nav.popBackStack() },
                     onSaved = { nav.popBackStack() }
                 )
             }
-            composable(MainRoutes.ANIMAL_EDIT, arguments = idArg) { entry ->
+            screen(MainRoutes.ANIMAL_EDIT, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 AnimalAddScreen(
                     animalId = id,
@@ -268,7 +292,7 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onSaved = { nav.popBackStack() }
                 )
             }
-            composable(MainRoutes.ANIMAL_DETAIL, arguments = idArg) { entry ->
+            screen(MainRoutes.ANIMAL_DETAIL, arguments = idArg) { entry ->
                 val id = entry.arguments?.getString("id") ?: ""
                 AnimalDetailScreen(
                     id = id,
@@ -279,7 +303,7 @@ fun MainScaffold(onLogout: () -> Unit) {
             }
 
             // Perfil
-            composable(BottomTab.Profile.route) {
+            screen(BottomTab.Profile.route) {
                 ProfileScreen(
                     onBack = { goToTab(BottomTab.Home.route) },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
@@ -290,18 +314,18 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onLogout = onLogout
                 )
             }
-            composable(MainRoutes.EDIT_PROFILE) {
+            screen(MainRoutes.EDIT_PROFILE) {
                 EditProfileScreen(
                     onBack = { nav.popBackStack() },
                     onSecurity = { nav.navigate(MainRoutes.SECURITY) }
                 )
             }
-            composable(MainRoutes.SECURITY) { SecurityScreen(onBack = { nav.popBackStack() }) }
-            composable(MainRoutes.ALERT_SOUNDS) { AlertSoundsScreen(onBack = { nav.popBackStack() }) }
-            composable(MainRoutes.TERMS) { TermsScreen(onBack = { nav.popBackStack() }) }
+            screen(MainRoutes.SECURITY) { SecurityScreen(onBack = { nav.popBackStack() }) }
+            screen(MainRoutes.ALERT_SOUNDS) { AlertSoundsScreen(onBack = { nav.popBackStack() }) }
+            screen(MainRoutes.TERMS) { TermsScreen(onBack = { nav.popBackStack() }) }
 
             // Soporte
-            composable(MainRoutes.SUPPORT) {
+            screen(MainRoutes.SUPPORT) {
                 SupportScreen(
                     onBack = { nav.popBackStack() },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
@@ -311,22 +335,22 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onGuides = { nav.navigate(MainRoutes.SUPPORT_GUIDES) }
                 )
             }
-            composable(MainRoutes.SUPPORT_GUIDES) {
+            screen(MainRoutes.SUPPORT_GUIDES) {
                 PlaceholderScreen(
                     title = tr("Guías y manuales"),
                     onBack = { nav.popBackStack() }
                 )
             }
-            composable(MainRoutes.SUPPORT_CALL) {
+            screen(MainRoutes.SUPPORT_CALL) {
                 CallScreen(onEnd = { nav.popBackStack() }, name = tr("Soporte Agrotech"))
             }
-            composable(MainRoutes.SUPPORT_CHAT) {
+            screen(MainRoutes.SUPPORT_CHAT) {
                 ChatScreen(
                     onBack = { nav.popBackStack() },
                     onCall = { nav.navigate(MainRoutes.SUPPORT_CALL) }
                 )
             }
-            composable(MainRoutes.SUPPORT_RATE) {
+            screen(MainRoutes.SUPPORT_RATE) {
                 RateScreen(
                     onBack = { nav.popBackStack() },
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) }
@@ -334,7 +358,7 @@ fun MainScaffold(onLogout: () -> Unit) {
             }
 
             // Emergencia
-            composable(MainRoutes.ALERTS) {
+            screen(MainRoutes.ALERTS) {
                 AlertsScreen(
                     onActivate = {
                         nav.navigate(MainRoutes.EMERGENCY) {
@@ -345,7 +369,7 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onCallBase = { nav.navigate(MainRoutes.EMERGENCY_CALL) }
                 )
             }
-            composable(MainRoutes.EMERGENCY_CALL) {
+            screen(MainRoutes.EMERGENCY_CALL) {
                 CallScreen(
                     onEnd = { nav.popBackStack() },
                     name = tr("Base de Operaciones"),
@@ -353,11 +377,31 @@ fun MainScaffold(onLogout: () -> Unit) {
                     usePersonIcon = true
                 )
             }
-            composable(MainRoutes.EMERGENCY) {
+            screen(MainRoutes.EMERGENCY) {
                 EmergencyActiveScreen(
                     onStop = { nav.popBackStack(BottomTab.Home.route, inclusive = false) }
                 )
             }
+        }
+    }
+}
+
+/**
+ * Igual que composable(), pero cada pantalla se dibuja sobre un fondo opaco.
+ * Así, al cambiar de pantalla no se alcanza a ver la anterior por debajo.
+ */
+private fun NavGraphBuilder.screen(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit
+) {
+    composable(route, arguments = arguments) { entry ->
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(AgroBg)
+        ) {
+            content(entry)
         }
     }
 }

@@ -56,6 +56,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,9 +86,11 @@ fun StaffDetailScreen(
     onCall: () -> Unit,
     onChat: () -> Unit,
     onEmergency: () -> Unit,
-    onShowMap: () -> Unit
+    onShowMap: () -> Unit,
+    onEdit: () -> Unit = {}
 ) {
     val worker = WorkerRepository.getById(id)
+    var confirmDelete by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         AgroTopBar(title = tr("Perfil del Trabajador"), onBack = onBack)
@@ -246,7 +256,52 @@ fun StaffDetailScreen(
                     )
                 }
             }
+            // Editar / eliminar trabajador
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = onEdit,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AgroGreenBorder)
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null, tint = AgroTitle)
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Editar"), color = AgroTitle, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFFC62828))
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFC62828))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Eliminar"), color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
+    }
+
+    if (confirmDelete && worker != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(tr("Eliminar trabajador")) },
+            text = { Text(tr("¿Seguro que quieres eliminar a {0}? Esta acción no se puede deshacer.", worker.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    WorkerRepository.remove(id)
+                    onBack()
+                }) { Text(tr("Eliminar"), color = Color(0xFFC62828)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(tr("Cancelar")) }
+            }
+        )
     }
 }
 
