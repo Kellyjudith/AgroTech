@@ -427,6 +427,7 @@ private object UiStrings {
         "DENTRO DE LA APP" to arrayOf("IN THE APP", "NO APLICATIVO"),
         "Guías y manuales" to arrayOf("Guides and manuals", "Guias e manuais"),
         "CENTRO DE AYUDA" to arrayOf("HELP CENTER", "CENTRAL DE AJUDA"),
+        "Cargando ganado desde la nube..." to arrayOf("Loading livestock from the cloud...", "Carregando gado da nuvem..."),
         "Estamos preparando este contenido. Estará disponible en una próxima versión." to arrayOf("We are preparing this content. It will be available in an upcoming version.", "Estamos preparando este conteúdo. Ele estará disponível em uma próxima versão."),
     )
 }

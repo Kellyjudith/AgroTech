@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -228,7 +229,21 @@ fun RfidScreen(
                 }
             }
 
-            if (shown.isEmpty()) {
+            AnimalRepository.error?.let { msg ->
+                Text(
+                    msg,
+                    color = Color(0xFFC62828),
+                    fontSize = 13.sp,
+                    modifier = Modifier.clickable { AnimalRepository.clearError() }
+                )
+            }
+            if (AnimalRepository.loading && animals.isEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), color = AgroGreen, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(tr("Cargando ganado desde la nube..."), color = AgroTextMuted)
+                }
+            } else if (shown.isEmpty()) {
                 Text(tr("No se encontraron animales."), color = AgroTextMuted)
             }
             shown.forEach { a -> AnimalCard(a) { onDetail(a.id) } }

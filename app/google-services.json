@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574813822898",
+    "project_id": "agrotech-b3c76",
+    "storage_bucket": "agrotech-b3c76.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574813822898:android:6190d3e99dfec2f1860eab",
+        "android_client_info": {
+          "package_name": "com.tuapp.agrotech"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVIARrxB3woIXs7afnIN2vk9D2XKQb-5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
