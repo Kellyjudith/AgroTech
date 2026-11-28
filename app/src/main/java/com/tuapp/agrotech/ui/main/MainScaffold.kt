@@ -5,6 +5,7 @@ import com.tuapp.agrotech.ui.theme.AgroText
 import com.tuapp.agrotech.ui.theme.AgroSurface
 
 import com.tuapp.agrotech.ui.common.tr
+import com.tuapp.agrotech.ui.common.PlaceholderScreen
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -82,6 +83,7 @@ object MainRoutes {
     const val SUPPORT_CALL = "support_call"
     const val SUPPORT_CHAT = "support_chat"
     const val SUPPORT_RATE = "support_rate"
+    const val SUPPORT_GUIDES = "support_guides"
     const val STAFF_DETAIL = "staff/{id}"
     const val STAFF_CALL = "staff_call/{id}"
     const val STAFF_CHAT = "staff_chat/{id}"
@@ -104,7 +106,7 @@ fun MainScaffold(onLogout: () -> Unit) {
     )
     val profileSubRoutes = setOf(
         MainRoutes.EDIT_PROFILE, MainRoutes.SECURITY, MainRoutes.TERMS, MainRoutes.ALERT_SOUNDS,
-        MainRoutes.SUPPORT, MainRoutes.SUPPORT_CHAT, MainRoutes.SUPPORT_RATE
+        MainRoutes.SUPPORT, MainRoutes.SUPPORT_CHAT, MainRoutes.SUPPORT_RATE, MainRoutes.SUPPORT_GUIDES
     )
     val hideBar = setOf(
         MainRoutes.EMERGENCY, MainRoutes.EMERGENCY_CALL, MainRoutes.CAMERA_DETAIL,
@@ -305,7 +307,14 @@ fun MainScaffold(onLogout: () -> Unit) {
                     onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
                     onCall = { nav.navigate(MainRoutes.SUPPORT_CALL) },
                     onChat = { nav.navigate(MainRoutes.SUPPORT_CHAT) },
-                    onTerms = { nav.navigate(MainRoutes.TERMS) }
+                    onTerms = { nav.navigate(MainRoutes.TERMS) },
+                    onGuides = { nav.navigate(MainRoutes.SUPPORT_GUIDES) }
+                )
+            }
+            composable(MainRoutes.SUPPORT_GUIDES) {
+                PlaceholderScreen(
+                    title = tr("Guías y manuales"),
+                    onBack = { nav.popBackStack() }
                 )
             }
             composable(MainRoutes.SUPPORT_CALL) {

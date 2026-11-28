@@ -416,5 +416,17 @@ private object UiStrings {
         "Sábados (Urgencias): 09:00 a 14:00" to arrayOf("Saturdays (Emergencies): 9:00 AM to 2:00 PM", "Sábados (Urgências): 09:00 às 14:00"),
         "SÍGUENOS EN REDES" to arrayOf("FOLLOW US", "SIGA-NOS NAS REDES"),
         "Términos" to arrayOf("Terms", "Termos"),
+        // ---- Contacto con apps externas y pantalla placeholder
+        "No hay una aplicación instalada para abrir esto" to arrayOf("No app installed to open this", "Nenhum aplicativo instalado para abrir isto"),
+        "RESPUESTA RÁPIDA" to arrayOf("QUICK REPLY", "RESPOSTA RÁPIDA"),
+        "Hola, necesito ayuda con AgroTech." to arrayOf("Hi, I need help with AgroTech.", "Olá, preciso de ajuda com o AgroTech."),
+        "ESCRÍBENOS" to arrayOf("WRITE TO US", "ESCREVA PARA NÓS"),
+        "Soporte AgroTech" to arrayOf("AgroTech Support", "Suporte AgroTech"),
+        "Mensaje de texto" to arrayOf("Text message", "Mensagem de texto"),
+        "SMS" to arrayOf("SMS", "SMS"),
+        "DENTRO DE LA APP" to arrayOf("IN THE APP", "NO APLICATIVO"),
+        "Guías y manuales" to arrayOf("Guides and manuals", "Guias e manuais"),
+        "CENTRO DE AYUDA" to arrayOf("HELP CENTER", "CENTRAL DE AJUDA"),
+        "Estamos preparando este contenido. Estará disponible en una próxima versión." to arrayOf("We are preparing this content. It will be available in an upcoming version.", "Estamos preparando este conteúdo. Ele estará disponível em uma próxima versão."),
     )
 }

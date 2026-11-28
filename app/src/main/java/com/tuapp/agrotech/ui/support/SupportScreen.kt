@@ -16,6 +16,11 @@ import com.tuapp.agrotech.ui.theme.AgroBorder
 
 import com.tuapp.agrotech.ui.common.tr
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +43,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Phone
@@ -54,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +72,20 @@ import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.theme.AgroGreen
+
+// Datos de contacto de soporte. Cambiar por los reales del equipo.
+private const val SUPPORT_PHONE = "+524491234567"
+private const val SUPPORT_PHONE_LABEL = "+52 449 123 4567"
+private const val SUPPORT_EMAIL = "soporte@agrotech.pro"
+
+/** Abre otra aplicación del teléfono; si no hay ninguna que lo soporte, avisa con un Toast. */
+private fun openExternal(context: Context, intent: Intent) {
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, tr("No hay una aplicación instalada para abrir esto"), Toast.LENGTH_SHORT).show()
+    }
+}
 
 private data class Social(val label: String, val mark: String, val brush: Brush, val url: String)
 
@@ -78,9 +102,11 @@ fun SupportScreen(
     onBell: () -> Unit,
     onCall: () -> Unit,
     onChat: () -> Unit,
-    onTerms: () -> Unit
+    onTerms: () -> Unit,
+    onGuides: () -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize()) {
         AgroTopBar(
@@ -118,8 +144,41 @@ fun SupportScreen(
                     Text(tr("CANALES DE ATENCIÓN"), color = AgroText, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                 }
 
-                ChannelCard(Icons.Outlined.Phone, tr("Llamada Directa"), tr("LÍNEA DE BASE"), "+34 900 123 456", onCall)
-                ChannelCard(Icons.Outlined.Chat, tr("Chat de soporte"), null, null, onChat)
+                // Llamada: abre el marcador del teléfono con el número ya escrito
+                ChannelCard(Icons.Outlined.Phone, tr("Llamada Directa"), tr("LÍNEA DE BASE"), SUPPORT_PHONE_LABEL) {
+                    openExternal(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:$SUPPORT_PHONE")))
+                }
+                // WhatsApp: abre la conversación con un mensaje inicial
+                ChannelCard(Icons.Outlined.Forum, "WhatsApp", tr("RESPUESTA RÁPIDA"), SUPPORT_PHONE_LABEL) {
+                    val text = Uri.encode(tr("Hola, necesito ayuda con AgroTech."))
+                    openExternal(
+                        context,
+                        Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${SUPPORT_PHONE.removePrefix("+")}?text=$text"))
+                    )
+                }
+                // Correo: abre la app de correo con destinatario y asunto
+                ChannelCard(Icons.Outlined.Email, tr("Correo electrónico"), tr("ESCRÍBENOS"), SUPPORT_EMAIL) {
+                    openExternal(
+                        context,
+                        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+                            putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+                            putExtra(Intent.EXTRA_SUBJECT, tr("Soporte AgroTech"))
+                        }
+                    )
+                }
+                // Mensaje de texto: abre la app de SMS con el número y un texto inicial
+                ChannelCard(Icons.Outlined.Sms, tr("Mensaje de texto"), tr("SMS"), SUPPORT_PHONE_LABEL) {
+                    openExternal(
+                        context,
+                        Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$SUPPORT_PHONE")).apply {
+                            putExtra("sms_body", tr("Hola, necesito ayuda con AgroTech."))
+                        }
+                    )
+                }
+                // Chat dentro de la app (simulado)
+                ChannelCard(Icons.Outlined.Chat, tr("Chat de soporte"), tr("DENTRO DE LA APP"), null, onChat)
+                // Guías y manuales: pantalla placeholder
+                ChannelCard(Icons.AutoMirrored.Outlined.MenuBook, tr("Guías y manuales"), tr("CENTRO DE AYUDA"), null, onGuides)
 
                 HorizontalDivider(color = AgroBorder, modifier = Modifier.padding(vertical = 6.dp))
 
