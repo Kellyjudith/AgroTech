@@ -1,0 +1,36 @@
+
+package com.tuapp.agrotech
+
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.fragment.app.FragmentActivity
+import com.tuapp.agrotech.data.SettingsRepository
+import com.tuapp.agrotech.ui.navigation.AppNavHost
+import com.tuapp.agrotech.ui.theme.AgrotechTheme
+
+class MainActivity : FragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            AgrotechTheme(
+                darkTheme = SettingsRepository.darkTheme
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.background
+                ) {
+                    Box(Modifier.systemBarsPadding()) {
+                        AppNavHost()
+                    }
+                }
+            }
+        }
+    }
+}
