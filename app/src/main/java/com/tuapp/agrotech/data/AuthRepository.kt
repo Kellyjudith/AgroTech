@@ -3,94 +3,173 @@ package com.tuapp.agrotech.data
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import java.security.MessageDigest
 
 data class User(
     val id: String,
     val name: String,
     val email: String,
-    val password: String,
-    val role: String
+    val role: String,
+    val phone: String = "",
+    val location: String = ""
 )
 
+/**
+ * Autenticación con Firebase Authentication (correo y contraseña).
+ * Los datos del perfil se guardan en Firestore, colección "users", documento = uid:
+ *   name, email, role, phone, location
+ *
+ * La sesión de Firebase se conserva al cerrar la app. Al abrirla de nuevo, si hay sesión,
+ * se pide la huella o el PIN (si están activados) antes de entrar.
+ *
+ * Todas las operaciones son asíncronas: avisan con onResult(null) si salieron bien,
+ * o con el mensaje de error en español (pásalo por tr() para mostrarlo traducido).
+ */
 object AuthRepository {
     const val MIN_PASSWORD = 8
 
-    private val users = mutableListOf(
-        User("1", "Carlos Mendoza", "admin@agrotech.com", "123456", "Administrador")
-    )
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
+    private fun userDoc(uid: String) = db.collection("users").document(uid)
 
     var currentUser by mutableStateOf<User?>(null)
         private set
 
-    // Último usuario que inició sesión; sirve para entrar con PIN o huella
-    private var lastUser: User? = null
+    /** true si Firebase tiene una sesión guardada en este teléfono. */
+    val hasSession: Boolean get() = auth.currentUser != null
 
-    // null = sin PIN configurado
-    var pin: String? = null
-    var biometricEnabled: Boolean = false
+    // ---------------- Huella y PIN (guardados en el teléfono) ----------------
 
-    fun login(email: String, password: String): Boolean {
-        val u = users.find { it.email.equals(email, ignoreCase = true) && it.password == password }
-        currentUser = u
-        if (u != null) lastUser = u
-        return u != null
+    var biometricEnabled: Boolean
+        get() = AppPrefs.getBoolean("biometric_enabled")
+        set(value) = AppPrefs.putBoolean("biometric_enabled", value)
+
+    /**
+     * Devuelve algo distinto de null si hay PIN configurado (es el hash, nunca el PIN real).
+     * Asignar un PIN de 4 dígitos lo guarda; asignar null lo quita.
+     */
+    var pin: String?
+        get() = AppPrefs.getString("pin_hash")
+        set(value) = AppPrefs.putString("pin_hash", value?.let { hash(it) })
+
+    fun checkPin(input: String): Boolean {
+        val saved = AppPrefs.getString("pin_hash") ?: return false
+        return saved == hash(input)
     }
 
-    /** Entrada rápida con PIN o huella. Devuelve false si nunca hubo sesión. */
-    fun restoreSession(): Boolean {
-        if (currentUser == null) currentUser = lastUser
-        return currentUser != null
-    }
+    private fun hash(text: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest("agrotech:$text".toByteArray())
+            .joinToString("") { "%02x".format(it) }
 
-    fun logout() {
-        currentUser = null
-    }
+    // ---------------- Sesión ----------------
 
-    fun register(name: String, email: String, password: String, role: String): Boolean {
-        if (emailExists(email)) return false
-        users.add(User((users.size + 1).toString(), name, email, password, role))
+    /** Carga el perfil del usuario con sesión guardada. Devuelve false si no hay sesión. */
+    fun restoreSession(onLoaded: () -> Unit = {}): Boolean {
+        val fu = auth.currentUser ?: return false
+        if (currentUser?.id != fu.uid) loadProfile(onLoaded) else onLoaded()
         return true
     }
 
-    fun emailExists(email: String) = users.any { it.email.equals(email, ignoreCase = true) }
-
-    /** Devuelve null si salió bien, o el mensaje de error. */
-    fun resetPassword(email: String, newPassword: String): String? {
-        if (newPassword.length < MIN_PASSWORD) {
-            return "La contraseña debe tener mínimo $MIN_PASSWORD caracteres"
+    private fun loadProfile(onDone: () -> Unit = {}) {
+        val fu = auth.currentUser ?: return onDone()
+        // Mientras llega el perfil se muestra el correo, para no dejar la pantalla vacía
+        if (currentUser?.id != fu.uid) {
+            currentUser = User(fu.uid, fu.displayName ?: fu.email?.substringBefore("@") ?: "", fu.email ?: "", "")
         }
-        val i = users.indexOfFirst { it.email.equals(email, ignoreCase = true) }
-        if (i < 0) return "No encontramos ese correo"
-        users[i] = users[i].copy(password = newPassword)
-        return null
+        userDoc(fu.uid).get()
+            .addOnSuccessListener { d ->
+                currentUser = User(
+                    id = fu.uid,
+                    name = d.getString("name") ?: currentUser?.name ?: "",
+                    email = fu.email ?: d.getString("email") ?: "",
+                    role = d.getString("role") ?: "",
+                    phone = d.getString("phone") ?: "",
+                    location = d.getString("location") ?: ""
+                )
+                onDone()
+            }
+            .addOnFailureListener { onDone() }
     }
 
-    fun checkPin(input: String) = pin == null || pin == input
-
-    /** Devuelve null si salió bien, o el mensaje de error. */
-    fun updateProfile(name: String, email: String): String? {
-        val cu = currentUser ?: return "No hay sesión activa"
-        if (users.any { it.id != cu.id && it.email.equals(email, ignoreCase = true) }) {
-            return "Ese correo ya está en uso"
-        }
-        val updated = cu.copy(name = name, email = email)
-        val i = users.indexOfFirst { it.id == cu.id }
-        if (i >= 0) users[i] = updated
-        currentUser = updated
-        lastUser = updated
-        return null
+    fun login(email: String, password: String, onResult: (String?) -> Unit) {
+        auth.signInWithEmailAndPassword(email, password)
+            .addOnSuccessListener { loadProfile { onResult(null) } }
+            .addOnFailureListener { onResult(message(it)) }
     }
 
-    /** Devuelve null si salió bien, o el mensaje de error. */
-    fun changePassword(current: String, new: String): String? {
-        val cu = currentUser ?: return "No hay sesión activa"
-        if (cu.password != current) return "La contraseña actual es incorrecta"
-        if (new.length < MIN_PASSWORD) return "La nueva contraseña debe tener mínimo $MIN_PASSWORD caracteres"
-        val updated = cu.copy(password = new)
-        val i = users.indexOfFirst { it.id == cu.id }
-        if (i >= 0) users[i] = updated
-        currentUser = updated
-        lastUser = updated
-        return null
+    fun register(name: String, email: String, password: String, role: String, onResult: (String?) -> Unit) {
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnSuccessListener { result ->
+                val uid = result.user?.uid ?: return@addOnSuccessListener onResult("No se pudo crear la cuenta")
+                val data = mapOf("name" to name, "email" to email, "role" to role, "phone" to "", "location" to "")
+                currentUser = User(uid, name, email, role)
+                userDoc(uid).set(data)
+                    .addOnSuccessListener { onResult(null) }
+                    .addOnFailureListener { onResult(message(it)) }
+            }
+            .addOnFailureListener { onResult(message(it)) }
+    }
+
+    /** Firebase envía un correo con un enlace para crear una contraseña nueva. */
+    fun sendPasswordReset(email: String, onResult: (String?) -> Unit) {
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener { onResult(null) }
+            .addOnFailureListener { onResult(message(it)) }
+    }
+
+    /**
+     * Cerrar sesión. Si la huella o el PIN están activados, la sesión de Firebase se conserva
+     * "bloqueada": para volver a entrar se usa la huella o el PIN desde el Login.
+     * Si no hay ninguno activado, se cierra la sesión por completo.
+     */
+    fun logout() {
+        if (!biometricEnabled && pin == null) auth.signOut()
+        currentUser = null
+    }
+
+    fun updateProfile(name: String, phone: String, location: String, onResult: (String?) -> Unit) {
+        val cu = currentUser ?: return onResult("No hay sesión activa")
+        userDoc(cu.id)
+            .set(mapOf("name" to name, "phone" to phone, "location" to location, "email" to cu.email), SetOptions.merge())
+            .addOnSuccessListener {
+                currentUser = cu.copy(name = name, phone = phone, location = location)
+                onResult(null)
+            }
+            .addOnFailureListener { onResult(message(it)) }
+    }
+
+    /** Para cambiar la contraseña, Firebase pide confirmar la actual. */
+    fun changePassword(current: String, new: String, onResult: (String?) -> Unit) {
+        val fu = auth.currentUser ?: return onResult("No hay sesión activa")
+        val email = fu.email ?: return onResult("No hay sesión activa")
+        if (new.length < MIN_PASSWORD) return onResult("La nueva contraseña debe tener mínimo $MIN_PASSWORD caracteres")
+        fu.reauthenticate(EmailAuthProvider.getCredential(email, current))
+            .addOnSuccessListener {
+                fu.updatePassword(new)
+                    .addOnSuccessListener { onResult(null) }
+                    .addOnFailureListener { onResult(message(it)) }
+            }
+            .addOnFailureListener { onResult("La contraseña actual es incorrecta") }
+    }
+
+    /** Convierte los errores de Firebase en mensajes claros en español. */
+    private fun message(e: Exception): String = when (e) {
+        is FirebaseNetworkException -> "Sin conexión a internet. Inténtalo de nuevo."
+        is FirebaseAuthWeakPasswordException -> "La contraseña es muy débil"
+        is FirebaseAuthUserCollisionException -> "Ese correo ya está registrado"
+        is FirebaseAuthInvalidUserException -> "No encontramos ese correo"
+        is FirebaseAuthInvalidCredentialsException ->
+            if (e.errorCode == "ERROR_INVALID_EMAIL") "Escribe un correo válido" else "Correo o contraseña incorrectos"
+        else -> "Ocurrió un error: ${e.localizedMessage}"
     }
 }

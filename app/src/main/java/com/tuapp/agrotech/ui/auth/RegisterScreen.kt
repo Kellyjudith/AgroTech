@@ -75,6 +75,7 @@ fun RegisterScreen(onDone: () -> Unit, onBack: () -> Unit) {
     var pass by remember { mutableStateOf("") }
     var role by remember { mutableStateOf(roles.last().name) }
     var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
 
     AgroBackground {
         Column(
@@ -160,7 +161,8 @@ fun RegisterScreen(onDone: () -> Unit, onBack: () -> Unit) {
 
             Spacer(Modifier.height(6.dp))
             AgroButton(
-                text = tr("REGISTRARSE AHORA"),
+                text = if (loading) tr("CREANDO CUENTA...") else tr("REGISTRARSE AHORA"),
+                enabled = !loading,
                 trailingIcon = Icons.Default.ChevronRight,
                 onClick = {
                     when {
@@ -170,9 +172,15 @@ fun RegisterScreen(onDone: () -> Unit, onBack: () -> Unit) {
                             error = tr("Escribe un correo válido")
                         pass.length < AuthRepository.MIN_PASSWORD ->
                             error = tr("La contraseña debe tener mínimo {0} caracteres", AuthRepository.MIN_PASSWORD)
-                        !AuthRepository.register(name.trim(), email.trim(), pass, role) ->
-                            error = tr("Ese correo ya está registrado")
-                        else -> onDone()
+                        else -> {
+                            // Crea la cuenta en Firebase Authentication y el perfil en Firestore
+                            loading = true
+                            error = null
+                            AuthRepository.register(name.trim(), email.trim(), pass, role) { result ->
+                                loading = false
+                                if (result == null) onDone() else error = tr(result)
+                            }
+                        }
                     }
                 }
             )

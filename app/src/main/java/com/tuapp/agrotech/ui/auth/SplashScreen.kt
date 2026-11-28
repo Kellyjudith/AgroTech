@@ -106,7 +106,7 @@ fun SplashScreen(onFinish: () -> Unit) {
             }
             Spacer(Modifier.height(32.dp))
             Text("INDUSTRIA AGROTECH V2.4.0", color = Color(0xFF7E9A8A), fontSize = 11.sp)
-            Text("© 2024 AgroSistemas Industriales S.A.", color = Color(0xFF7E9A8A), fontSize = 11.sp)
+            Text("© 2026 AgroTech Solutions S.A.", color = Color(0xFF7E9A8A), fontSize = 11.sp)
         }
     }
 }

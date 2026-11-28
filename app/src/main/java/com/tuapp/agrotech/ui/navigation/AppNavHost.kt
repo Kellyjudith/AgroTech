@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.tuapp.agrotech.data.AuthRepository
+import com.tuapp.agrotech.data.AppPrefs
 import com.tuapp.agrotech.ui.auth.BiometricScreen
 import com.tuapp.agrotech.ui.auth.LoginScreen
 import com.tuapp.agrotech.ui.auth.OnboardingScreen
@@ -28,20 +29,31 @@ fun AppNavHost() {
     NavHost(navController = nav, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) {
             SplashScreen {
-                nav.navigate(Routes.ONBOARDING) {
-                    popUpTo(Routes.SPLASH) { inclusive = true }
+                // Sesión guardada: se pide huella o PIN si están activados; si no, entra directo
+                val next = when {
+                    AuthRepository.hasSession && AuthRepository.biometricEnabled -> Routes.BIOMETRIC
+                    AuthRepository.hasSession && AuthRepository.pin != null -> Routes.PIN
+                    AuthRepository.hasSession -> Routes.HOME
+                    AppPrefs.getBoolean("onboarding_done") -> Routes.LOGIN
+                    else -> Routes.ONBOARDING
+                }
+                if (next == Routes.HOME) {
+                    goHome()
+                } else {
+                    nav.navigate(next) { popUpTo(Routes.SPLASH) { inclusive = true } }
                 }
             }
         }
         composable(Routes.ONBOARDING) {
-            OnboardingScreen { nav.navigate(Routes.LOGIN) }
+            OnboardingScreen {
+                // El onboarding solo se muestra la primera vez
+                AppPrefs.putBoolean("onboarding_done", true)
+                nav.navigate(Routes.LOGIN) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+            }
         }
         composable(Routes.LOGIN) {
             LoginScreen(
-                onLogin = {
-                    val next = if (AuthRepository.biometricEnabled) Routes.BIOMETRIC else Routes.PIN
-                    nav.navigate(next) { popUpTo(Routes.LOGIN) { inclusive = true } }
-                },
+                onLogin = { goHome() },
                 onRegister = { nav.navigate(Routes.REGISTER) },
                 onRecover = { nav.navigate(Routes.RECOVER) },
                 onBiometric = { nav.navigate(Routes.BIOMETRIC) },
@@ -50,7 +62,7 @@ fun AppNavHost() {
         }
         composable(Routes.REGISTER) {
             RegisterScreen(
-                onDone = { nav.popBackStack() },
+                onDone = { goHome() },
                 onBack = { nav.popBackStack() }
             )
         }
@@ -61,12 +73,19 @@ fun AppNavHost() {
             BiometricScreen(
                 onSuccess = { goHome() },
                 onUsePin = {
-                    nav.navigate(Routes.PIN) { popUpTo(Routes.BIOMETRIC) { inclusive = true } }
+                    // Sin PIN configurado se regresa al login con contraseña
+                    val next = if (AuthRepository.pin != null) Routes.PIN else Routes.LOGIN
+                    nav.navigate(next) { popUpTo(Routes.BIOMETRIC) { inclusive = true } }
                 }
             )
         }
         composable(Routes.PIN) {
-            PinScreen { goHome() }
+            PinScreen(
+                onUnlocked = { goHome() },
+                onUsePassword = {
+                    nav.navigate(Routes.LOGIN) { popUpTo(Routes.PIN) { inclusive = true } }
+                }
+            )
         }
         composable(Routes.HOME) {
             MainScaffold(

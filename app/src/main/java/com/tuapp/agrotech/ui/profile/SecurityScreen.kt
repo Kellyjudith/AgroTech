@@ -187,12 +187,14 @@ fun SecurityScreen(onBack: () -> Unit) {
                         if (newPass != confirmPass) {
                             passMsg = tr("Las contraseñas nuevas no coinciden") to true
                         } else {
-                            val result = AuthRepository.changePassword(currentPass, newPass)
-                            if (result == null) {
-                                currentPass = ""; newPass = ""; confirmPass = ""
-                                passMsg = tr("Contraseña actualizada") to false
-                            } else {
-                                passMsg = result to true
+                            // Firebase confirma la contraseña actual y luego guarda la nueva
+                            AuthRepository.changePassword(currentPass, newPass) { result ->
+                                if (result == null) {
+                                    currentPass = ""; newPass = ""; confirmPass = ""
+                                    passMsg = tr("Contraseña actualizada") to false
+                                } else {
+                                    passMsg = tr(result) to true
+                                }
                             }
                         }
                     }

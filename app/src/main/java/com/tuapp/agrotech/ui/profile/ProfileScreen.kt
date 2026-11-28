@@ -406,7 +406,7 @@ fun ProfileScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    "© 2024 AgroSistemas Industriales S.A.",
+                    "© 2026 AgroTech Solutions S.A.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     textAlign = TextAlign.Center

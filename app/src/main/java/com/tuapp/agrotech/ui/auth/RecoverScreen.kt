@@ -54,8 +54,7 @@ import com.tuapp.agrotech.ui.theme.AgroGreen
 fun RecoverScreen(onBack: () -> Unit) {
     var step by remember { mutableIntStateOf(1) }
     var email by remember { mutableStateOf("") }
-    var answer by remember { mutableStateOf("") }
-    var newPass by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var done by remember { mutableStateOf(false) }
 
@@ -103,12 +102,12 @@ fun RecoverScreen(onBack: () -> Unit) {
                     .padding(20.dp)
             ) {
                 if (done) {
-                    Text(tr("¡Contraseña actualizada!"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(tr("¡Revisa tu correo!"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text(tr("Ya puedes iniciar sesión con tu nueva contraseña."))
+                    Text(tr("Si {0} está registrado, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.", email.trim()))
                     Spacer(Modifier.height(16.dp))
                     AgroButton(tr("VOLVER A INICIAR SESIÓN"), onClick = onBack)
-                } else if (step == 1) {
+                } else {
                     Text(tr("Correo electrónico"), color = AgroText)
                     Spacer(Modifier.height(8.dp))
                     AgroField(
@@ -118,52 +117,27 @@ fun RecoverScreen(onBack: () -> Unit) {
                         leadingIcon = Icons.Default.Email,
                         keyboardType = KeyboardType.Email
                     )
-                    Spacer(Modifier.height(16.dp))
-                    Text(tr("Pregunta de seguridad"), color = AgroText)
                     Spacer(Modifier.height(8.dp))
-                    AgroField(
-                        value = answer,
-                        onValueChange = { answer = it },
-                        placeholder = tr("¿Cómo se llama tu mascota?"),
-                        leadingIcon = Icons.Default.Email
+                    Text(
+                        tr("Te enviaremos un enlace para restablecer tu contraseña."),
+                        color = AgroText,
+                        fontSize = 13.sp
                     )
                     error?.let {
                         Text(it, color = Color(0xFFD32F2F), modifier = Modifier.padding(top = 8.dp))
                     }
                     Spacer(Modifier.height(16.dp))
                     AgroButton(
-                        text = tr("Enviar Instrucciones"),
-                        enabled = email.isNotBlank() && answer.isNotBlank(),
+                        text = if (sending) tr("ENVIANDO...") else tr("Enviar Instrucciones"),
+                        enabled = email.isNotBlank() && !sending,
                         onClick = {
-                            // Simulado: si el correo existe, se acepta la respuesta
-                            if (AuthRepository.emailExists(email.trim())) {
-                                error = null
-                                step = 2
-                            } else {
-                                error = tr("No encontramos ese correo")
+                            // Firebase envía el correo de restablecimiento
+                            sending = true
+                            error = null
+                            AuthRepository.sendPasswordReset(email.trim()) { result ->
+                                sending = false
+                                if (result == null) done = true else error = tr(result)
                             }
-                        }
-                    )
-                } else {
-                    Text(tr("Ingresa nueva contraseña"), color = AgroText)
-                    Spacer(Modifier.height(8.dp))
-                    AgroField(
-                        value = newPass,
-                        onValueChange = { newPass = it },
-                        placeholder = tr("Mínimo {0} caracteres", AuthRepository.MIN_PASSWORD),
-                        leadingIcon = Icons.Default.Lock,
-                        isPassword = true
-                    )
-                    error?.let {
-                        Text(it, color = Color(0xFFD32F2F), modifier = Modifier.padding(top = 8.dp))
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    AgroButton(
-                        text = tr("Cambiar contraseña"),
-                        enabled = newPass.isNotBlank(),
-                        onClick = {
-                            val result = AuthRepository.resetPassword(email.trim(), newPass)
-                            if (result == null) done = true else error = result
                         }
                     )
                 }

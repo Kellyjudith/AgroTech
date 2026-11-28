@@ -55,17 +55,19 @@ class LoginViewModel : ViewModel() {
     var password by mutableStateOf("")
     var remember by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
+    var loading by mutableStateOf(false)
 
     fun submit(onSuccess: () -> Unit) {
+        if (loading) return
         if (email.isBlank() || password.isBlank()) {
             error = tr("Completa todos los campos")
             return
         }
-        if (AuthRepository.login(email.trim(), password)) {
-            error = null
-            onSuccess()
-        } else {
-            error = tr("Correo o contraseña incorrectos")
+        loading = true
+        error = null
+        AuthRepository.login(email.trim(), password) { result ->
+            loading = false
+            if (result == null) onSuccess() else error = tr(result)
         }
     }
 }
@@ -143,7 +145,8 @@ fun LoginScreen(
                 }
 
                 AgroButton(
-                    text = tr("INICIAR SESIÓN"),
+                    text = if (vm.loading) tr("INICIANDO SESIÓN...") else tr("INICIAR SESIÓN"),
+                    enabled = !vm.loading,
                     onClick = { vm.submit(onLogin) },
                     trailingIcon = Icons.AutoMirrored.Filled.Login
                 )
@@ -156,11 +159,15 @@ fun LoginScreen(
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     QuickAccessButton(tr("Biometría"), Modifier.weight(1f)) {
-                        if (AuthRepository.biometricEnabled) onBiometric()
-                        else vm.error = tr("Activa la huella primero en Perfil → Seguridad")
+                        when {
+                            !AuthRepository.hasSession ->
+                                vm.error = tr("Inicia sesión con tu contraseña una vez para usar la huella")
+                            AuthRepository.biometricEnabled -> onBiometric()
+                            else -> vm.error = tr("Activa la huella primero en Perfil → Seguridad")
+                        }
                     }
                     QuickAccessButton(tr("Código PIN"), Modifier.weight(1f)) {
-                        if (AuthRepository.pin != null) onPin()
+                        if (AuthRepository.hasSession && AuthRepository.pin != null) onPin()
                         else vm.error = tr("Aún no tienes un PIN configurado")
                     }
                 }
@@ -187,7 +194,7 @@ fun LoginScreen(
                 color = Color(0xFF8A8A8A),
                 fontSize = 11.sp
             )
-            Text("© 2024 AgroTech Solutions S.A.", color = Color(0xFF8A8A8A), fontSize = 11.sp)
+            Text("© 2026 AgroTech Solutions S.A.", color = Color(0xFF8A8A8A), fontSize = 11.sp)
         }
     }
 }

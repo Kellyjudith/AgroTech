@@ -85,9 +85,10 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
     val user = AuthRepository.currentUser
     var name by remember { mutableStateOf(user?.name ?: "") }
     var email by remember { mutableStateOf(user?.email ?: "") }
-    var phone by remember { mutableStateOf(SettingsRepository.profilePhone) }
-    var location by remember { mutableStateOf(SettingsRepository.profileLocation) }
+    var phone by remember { mutableStateOf(user?.phone ?: "") }
+    var location by remember { mutableStateOf(user?.location ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
 
     val initials = name.split(" ").filter { it.isNotBlank() }.take(2)
         .map { it.first() }.joinToString("").uppercase().ifBlank { "?" }
@@ -158,7 +159,9 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
             FormCard {
                 LabeledField(Icons.Outlined.Person, tr("Nombre Completo"), name, { name = it })
                 Spacer(Modifier.height(14.dp))
-                LabeledField(Icons.Outlined.Email, tr("Correo Electrónico"), email, { email = it }, KeyboardType.Email)
+                // El correo es el usuario de Firebase Authentication: aquí solo se muestra
+                LabeledField(Icons.Outlined.Email, tr("Correo Electrónico"), email, { }, KeyboardType.Email)
+                Text(tr("El correo de la cuenta no se puede cambiar."), color = AgroTextMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(14.dp))
                 LabeledField(Icons.Outlined.Phone, tr("Número de Contacto"), phone, { phone = it }, KeyboardType.Phone)
                 Spacer(Modifier.height(14.dp))
@@ -232,19 +235,19 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             AgroButton(
-                text = tr("Guardar Cambios"),
+                text = if (saving) tr("GUARDANDO...") else tr("Guardar Cambios"),
                 trailingIcon = Icons.Default.Save,
+                enabled = !saving,
                 onClick = {
-                    if (name.isBlank() || email.isBlank()) {
-                        error = tr("El nombre y el correo son obligatorios")
+                    if (name.isBlank()) {
+                        error = tr("El nombre es obligatorio")
                     } else {
-                        val result = AuthRepository.updateProfile(name.trim(), email.trim())
-                        if (result == null) {
-                            SettingsRepository.profilePhone = phone.trim()
-                            SettingsRepository.profileLocation = location.trim()
-                            onBack()
-                        } else {
-                            error = result
+                        // Se guarda en Firestore (colección users)
+                        saving = true
+                        error = null
+                        AuthRepository.updateProfile(name.trim(), phone.trim(), location.trim()) { result ->
+                            saving = false
+                            if (result == null) onBack() else error = tr(result)
                         }
                     }
                 }

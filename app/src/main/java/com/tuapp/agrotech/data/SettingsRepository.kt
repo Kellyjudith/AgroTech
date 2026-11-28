@@ -11,9 +11,22 @@ object SettingsRepository {
     var pushEnabled by mutableStateOf(true)
     var offlineMode by mutableStateOf(false)
 
-    var language by mutableStateOf("Español")
+    // Idioma y tema se guardan en el teléfono (AppPrefs) para conservarlos al reiniciar
+    private val languageState = mutableStateOf(AppPrefs.getString("language", "Español") ?: "Español")
+    var language: String
+        get() = languageState.value
+        set(value) {
+            languageState.value = value
+            AppPrefs.putString("language", value)
+        }
 
-    var darkTheme by mutableStateOf(false)
+    private val darkThemeState = mutableStateOf(AppPrefs.getBoolean("dark_theme", false))
+    var darkTheme: Boolean
+        get() = darkThemeState.value
+        set(value) {
+            darkThemeState.value = value
+            AppPrefs.putBoolean("dark_theme", value)
+        }
     var highContrast by mutableStateOf(true)
     var unitsKm by mutableStateOf(true)
 

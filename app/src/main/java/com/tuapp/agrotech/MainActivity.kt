@@ -11,12 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.fragment.app.FragmentActivity
 import com.tuapp.agrotech.data.SettingsRepository
+import com.tuapp.agrotech.data.AppPrefs
 import com.tuapp.agrotech.ui.navigation.AppNavHost
 import com.tuapp.agrotech.ui.theme.AgrotechTheme
 
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppPrefs.init(this)
 
         setContent {
             AgrotechTheme(

@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.AuthRepository
 
 @Composable
-fun PinScreen(onUnlocked: () -> Unit) {
+fun PinScreen(onUnlocked: () -> Unit, onUsePassword: () -> Unit = {}) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
 
@@ -105,6 +106,9 @@ fun PinScreen(onUnlocked: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
+        }
+        TextButton(onClick = onUsePassword) {
+            Text(tr("Usar contraseña"))
         }
     }
 }

@@ -432,6 +432,23 @@ private object UiStrings {
         "Eliminar trabajador" to arrayOf("Delete worker", "Excluir trabalhador"),
         "¿Seguro que quieres eliminar a {0}? Esta acción no se puede deshacer." to arrayOf("Are you sure you want to delete {0}? This action cannot be undone.", "Tem certeza de que deseja excluir {0}? Esta ação não pode ser desfeita."),
         "Cargando personal desde la nube..." to arrayOf("Loading staff from the cloud...", "Carregando pessoal da nuvem..."),
+        // ---- Inicio de sesión con Firebase
+        "INICIANDO SESIÓN..." to arrayOf("SIGNING IN...", "ENTRANDO..."),
+        "CREANDO CUENTA..." to arrayOf("CREATING ACCOUNT...", "CRIANDO CONTA..."),
+        "Usar contraseña" to arrayOf("Use password", "Usar senha"),
+        "Inicia sesión con tu contraseña una vez para usar la huella" to arrayOf("Log in with your password once to use your fingerprint", "Entre com sua senha uma vez para usar a digital"),
+        "¡Revisa tu correo!" to arrayOf("Check your email!", "Verifique seu e-mail!"),
+        "Si {0} está registrado, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam." to arrayOf("If {0} is registered, you will receive a link to create a new password. Also check your spam folder.", "Se {0} estiver cadastrado, você receberá um link para criar uma nova senha. Verifique também a pasta de spam."),
+        "Te enviaremos un enlace para restablecer tu contraseña." to arrayOf("We'll send you a link to reset your password.", "Enviaremos um link para redefinir sua senha."),
+        "ENVIANDO..." to arrayOf("SENDING...", "ENVIANDO..."),
+        "El correo de la cuenta no se puede cambiar." to arrayOf("The account email cannot be changed.", "O e-mail da conta não pode ser alterado."),
+        "GUARDANDO..." to arrayOf("SAVING...", "SALVANDO..."),
+        "Sin conexión a internet. Inténtalo de nuevo." to arrayOf("No internet connection. Please try again.", "Sem conexão com a internet. Tente novamente."),
+        "La contraseña es muy débil" to arrayOf("The password is too weak", "A senha é muito fraca"),
+        "No hay sesión activa" to arrayOf("No active session", "Nenhuma sessão ativa"),
+        "La contraseña actual es incorrecta" to arrayOf("The current password is incorrect", "A senha atual está incorreta"),
+        "No se pudo crear la cuenta" to arrayOf("The account could not be created", "Não foi possível criar a conta"),
+        "La nueva contraseña debe tener mínimo 8 caracteres" to arrayOf("The new password must be at least 8 characters", "A nova senha deve ter no mínimo 8 caracteres"),
         "Estamos preparando este contenido. Estará disponible en una próxima versión." to arrayOf("We are preparing this content. It will be available in an upcoming version.", "Estamos preparando este conteúdo. Ele estará disponível em uma próxima versão."),
     )
 }
