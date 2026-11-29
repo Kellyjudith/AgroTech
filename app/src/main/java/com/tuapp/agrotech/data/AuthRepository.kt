@@ -170,6 +170,6 @@ object AuthRepository {
         is FirebaseAuthInvalidUserException -> "No encontramos ese correo"
         is FirebaseAuthInvalidCredentialsException ->
             if (e.errorCode == "ERROR_INVALID_EMAIL") "Escribe un correo válido" else "Correo o contraseña incorrectos"
-        else -> "Ocurrió un error: ${e.localizedMessage}"
+        else -> "Ocurrió un error"
     }
 }

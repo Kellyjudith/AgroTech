@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.Worker
+import com.tuapp.agrotech.ui.common.tr
 import com.tuapp.agrotech.data.WorkerStatus
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
@@ -118,8 +119,8 @@ fun FarmMap(
         val mw = maxWidth
         val mh = maxHeight
 
-        Zone("SECTOR A1", mw * 0.06f, mh * 0.08f, mw * 0.36f, mh * 0.28f, 14.dp, 0f)
-        Zone("PRADERA", mw * 0.64f, mh * 0.22f, mw * 0.28f, mh * 0.74f, 60.dp, -15f)
+        Zone(tr("SECTOR A1"), mw * 0.06f, mh * 0.08f, mw * 0.36f, mh * 0.28f, 14.dp, 0f)
+        Zone(tr("PRADERA"), mw * 0.64f, mh * 0.22f, mw * 0.28f, mh * 0.74f, 60.dp, -15f)
 
         workers.filter { it.active }.forEach { w ->
             val selected = w.id == selectedId

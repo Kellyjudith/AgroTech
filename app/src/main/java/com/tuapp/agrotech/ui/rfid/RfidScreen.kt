@@ -191,7 +191,7 @@ fun RfidScreen(
                 StatBox(
                     tr("TOTAL CABEZA"),
                     String.format(Locale.US, "%,d", animals.size),
-                    Color(0xFFEAF7F1), AgroGreen
+                    AgroGreenLight, AgroGreen
                 )
                 StatBox(
                     tr("EN OBSERVACIÓN"),
@@ -201,7 +201,7 @@ fun RfidScreen(
                 StatBox(
                     tr("ESCANEADOS HOY"),
                     "${AnimalRepository.scannedTodayCount}",
-                    Color(0xFFEEF1F4), AgroText
+                    AgroSurfaceAlt, AgroText
                 )
             }
 
@@ -315,7 +315,7 @@ private fun SummaryBox(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun AnimalCard(a: Animal, onClick: () -> Unit) {
     val (badgeBg, badgeFg) = when (a.health) {
-        HealthStatus.EXCELENTE, HealthStatus.BUENO -> Color(0xFFD7F2E3) to AgroGreen
+        HealthStatus.EXCELENTE, HealthStatus.BUENO -> AgroGreenLight to AgroGreen
         HealthStatus.OBSERVACION -> AgroOrangeLight to Color(0xFFC2570C)
         HealthStatus.TRATAMIENTO -> AgroOrangeLight to AgroOrange
         HealthStatus.CRITICO -> Color(0xFFFFDADA) to Color(0xFFC62828)

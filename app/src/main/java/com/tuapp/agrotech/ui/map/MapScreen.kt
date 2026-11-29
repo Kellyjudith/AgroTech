@@ -313,13 +313,13 @@ private fun WorkerCard(w: Worker, highlighted: Boolean, onClick: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     StatusBadge(w.status)
                 }
-                Text(w.role, color = AgroTextMuted, fontSize = 13.sp)
+                Text(tr(w.role), color = AgroTextMuted, fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = AgroTextMuted, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        w.place,
+                        tr(w.place),
                         color = AgroText,
                         fontSize = 12.sp,
                         maxLines = 1,

@@ -9,6 +9,8 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.tuapp.agrotech.ui.common.tr
+import com.tuapp.agrotech.ui.common.appLocale
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -16,10 +18,13 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-enum class WorkerStatus(val label: String) {
+enum class WorkerStatus(private val labelEs: String) {
     ACTIVO("Activo"),
     DESCANSO("En Descanso"),
-    FUERA("Fuera de Línea")
+    FUERA("Fuera de Línea");
+
+    /** Nombre del estado en el idioma elegido. */
+    val label: String get() = tr(labelEs)
 }
 
 data class Worker(
@@ -45,11 +50,11 @@ data class Worker(
             val zone = ZoneId.systemDefault()
             val day = Instant.ofEpochMilli(date.time).atZone(zone).toLocalDate()
             return when {
-                minutes < 1 -> "Ahora"
-                minutes < 60 -> "Hace $minutes min"
-                day == LocalDate.now(zone) -> "Hace ${minutes / 60} horas"
-                day == LocalDate.now(zone).minusDays(1) -> "Ayer"
-                else -> day.format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es")))
+                minutes < 1 -> tr("Ahora")
+                minutes < 60 -> tr("Hace {0} min", minutes)
+                day == LocalDate.now(zone) -> tr("Hace {0} horas", minutes / 60)
+                day == LocalDate.now(zone).minusDays(1) -> tr("Ayer")
+                else -> day.format(DateTimeFormatter.ofPattern("d MMM", appLocale()))
             }
         }
 }
@@ -72,8 +77,8 @@ data class ActivityEntry(
             val today = LocalDate.now(zone)
             return when (dt.toLocalDate()) {
                 today -> hour
-                today.minusDays(1) -> "Ayer, $hour"
-                else -> dt.format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es"))) + ", $hour"
+                today.minusDays(1) -> tr("Ayer, {0}", hour)
+                else -> dt.format(DateTimeFormatter.ofPattern("d MMM", appLocale())) + ", $hour"
             }
         }
 }
@@ -112,7 +117,7 @@ object WorkerRepository {
         if (workersReg == null) {
             workersReg = db.collection(WORKERS).addSnapshotListener { snapshot, e ->
                 if (e != null) {
-                    error = "No se pudo leer el personal: ${e.localizedMessage}"
+                    error = tr("No se pudo leer el personal") + ": " + e.localizedMessage
                     loading = false
                     return@addSnapshotListener
                 }
@@ -195,7 +200,7 @@ object WorkerRepository {
                 "lastSeenAt" to FieldValue.serverTimestamp(),
                 "createdAt" to FieldValue.serverTimestamp()
             )
-        ).addOnFailureListener { error = "No se pudo guardar el trabajador: ${it.localizedMessage}" }
+        ).addOnFailureListener { error = tr("No se pudo guardar el trabajador") + ": " + it.localizedMessage }
     }
 
     /** Modificar */
@@ -209,13 +214,13 @@ object WorkerRepository {
         }
         db.collection(WORKERS).document(id).update(
             mapOf("name" to name, "role" to role, "phone" to phone, "status" to newStatus.name)
-        ).addOnFailureListener { error = "No se pudo actualizar el trabajador: ${it.localizedMessage}" }
+        ).addOnFailureListener { error = tr("No se pudo actualizar el trabajador") + ": " + it.localizedMessage }
     }
 
     /** Eliminar */
     fun remove(id: String) {
         db.collection(WORKERS).document(id).delete()
-            .addOnFailureListener { error = "No se pudo eliminar el trabajador: ${it.localizedMessage}" }
+            .addOnFailureListener { error = tr("No se pudo eliminar el trabajador") + ": " + it.localizedMessage }
     }
 
     fun clearError() {

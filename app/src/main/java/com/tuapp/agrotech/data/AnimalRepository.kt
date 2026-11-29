@@ -9,6 +9,8 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.tuapp.agrotech.ui.common.tr
+import com.tuapp.agrotech.ui.common.appLocale
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -16,12 +18,16 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-enum class HealthStatus(val label: String, val badge: String) {
+enum class HealthStatus(private val labelEs: String, private val badgeEs: String) {
     EXCELENTE("Excelente", "Saludable"),
     BUENO("Bueno", "Saludable"),
     OBSERVACION("Observación", "En Observación"),
     TRATAMIENTO("Tratamiento", "Tratamiento"),
-    CRITICO("Crítico", "Crítico")
+    CRITICO("Crítico", "Crítico");
+
+    /** Nombre del estado en el idioma elegido. */
+    val label: String get() = tr(labelEs)
+    val badge: String get() = tr(badgeEs)
 }
 
 data class Animal(
@@ -44,9 +50,9 @@ data class Animal(
             val time = dt.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))
             val today = LocalDate.now(zone)
             return when (dt.toLocalDate()) {
-                today -> "Hoy, $time"
-                today.minusDays(1) -> "Ayer, $time"
-                else -> dt.format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es"))) + ", $time"
+                today -> tr("Hoy, {0}", time)
+                today.minusDays(1) -> tr("Ayer, {0}", time)
+                else -> dt.format(DateTimeFormatter.ofPattern("d MMM", appLocale())) + ", $time"
             }
         }
 
@@ -103,7 +109,7 @@ object AnimalRepository {
         registration = collection
             .addSnapshotListener { snapshot, e ->
                 if (e != null) {
-                    error = "No se pudo leer el ganado: ${e.localizedMessage}"
+                    error = tr("No se pudo leer el ganado") + ": " + e.localizedMessage
                     loading = false
                     return@addSnapshotListener
                 }
@@ -161,7 +167,7 @@ object AnimalRepository {
                 "lastScanAt" to FieldValue.serverTimestamp(),
                 "createdAt" to FieldValue.serverTimestamp()
             )
-        ).addOnFailureListener { error = "No se pudo guardar el animal: ${it.localizedMessage}" }
+        ).addOnFailureListener { error = tr("No se pudo guardar el animal") + ": " + it.localizedMessage }
     }
 
     /** Modificar */
@@ -178,13 +184,13 @@ object AnimalRepository {
                 "sector" to sector,
                 "health" to health.name
             )
-        ).addOnFailureListener { error = "No se pudo actualizar el animal: ${it.localizedMessage}" }
+        ).addOnFailureListener { error = tr("No se pudo actualizar el animal") + ": " + it.localizedMessage }
     }
 
     /** Eliminar */
     fun remove(id: String) {
         collection.document(id).delete()
-            .addOnFailureListener { error = "No se pudo eliminar el animal: ${it.localizedMessage}" }
+            .addOnFailureListener { error = tr("No se pudo eliminar el animal") + ": " + it.localizedMessage }
     }
 
     fun clearError() {

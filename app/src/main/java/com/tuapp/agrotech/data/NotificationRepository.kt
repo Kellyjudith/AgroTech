@@ -34,7 +34,7 @@ object NotificationRepository {
         ),
         AppNotification(
             4, NotifType.INFO, "Actualización de software",
-            "La aplicación AgroTech Pro se ha actualizado a la versión 2.4.1 con mejoras de rendimiento.",
+            "La aplicación AgroTech Pro se ha actualizado a la versión 1.0 con mejoras de rendimiento.",
             "3 HORAS", read = true
         ),
         AppNotification(

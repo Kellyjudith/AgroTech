@@ -397,7 +397,7 @@ fun ProfileScreen(
             ) {
 
                 Text(
-                    "AGROTECH PRO V2.4.0",
+                    "AGROTECH PRO V1.0",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold

@@ -1,6 +1,7 @@
 package com.tuapp.agrotech.ui.profile
 
 import com.tuapp.agrotech.ui.theme.AgroTitle
+import com.tuapp.agrotech.ui.theme.AgroOrangeLight
 
 import com.tuapp.agrotech.ui.theme.AgroTextMuted
 
@@ -120,7 +121,7 @@ fun TermsScreen(onBack: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFFBEAE0))
+                    .background(AgroOrangeLight)
                     .padding(14.dp)
             ) {
                 Icon(Icons.Default.Warning, contentDescription = null, tint = AgroOrange)

@@ -119,7 +119,7 @@ fun OnboardingScreen(onStart: () -> Unit) {
 
         Spacer(Modifier.height(20.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("AGROTECH PRO V2.4.0", color = Color(0xFF9AA5AC), fontSize = 11.sp)
+            Text("AGROTECH PRO V1.0", color = Color(0xFF9AA5AC), fontSize = 11.sp)
             Text("HARDWARE READY • INDUSTRIAL GRADE", color = Color(0xFFB4BDC3), fontSize = 10.sp)
         }
     }

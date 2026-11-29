@@ -1,6 +1,8 @@
 package com.tuapp.agrotech.ui.cameras
 
 import com.tuapp.agrotech.ui.theme.AgroTextMuted
+import com.tuapp.agrotech.ui.theme.AgroSurface
+import com.tuapp.agrotech.ui.theme.AgroSurfaceAlt
 
 import com.tuapp.agrotech.ui.theme.AgroTextHint
 
@@ -138,7 +140,7 @@ fun CamerasScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        tr("EN VIVO - {0}", selected.name.uppercase()),
+                        tr("EN VIVO - {0}", tr(selected.name).uppercase()),
                         color = Color.White,
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace
@@ -213,7 +215,7 @@ fun CamerasScreen(
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White)
+                        .background(AgroSurface)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
@@ -332,7 +334,7 @@ private fun CameraRow(cam: CameraInfo, selected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(enabled = cam.online, onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) Color(0xFFDDF7E8) else Color.White
+            containerColor = if (selected) AgroGreenLight else AgroSurface
         ),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -342,7 +344,7 @@ private fun CameraRow(cam: CameraInfo, selected: Boolean, onClick: () -> Unit) {
                 Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(if (cam.online) AgroGreen else Color(0xFFE8EBED)),
+                    .background(if (cam.online) AgroGreen else AgroSurfaceAlt),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -354,7 +356,7 @@ private fun CameraRow(cam: CameraInfo, selected: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(cam.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(tr(cam.name), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     if (cam.alert) {
                         Spacer(Modifier.width(6.dp))
                         Box(
@@ -365,7 +367,7 @@ private fun CameraRow(cam: CameraInfo, selected: Boolean, onClick: () -> Unit) {
                         )
                     }
                 }
-                Text(cam.location, color = AgroTextMuted, fontSize = 13.sp)
+                Text(tr(cam.location), color = AgroTextMuted, fontSize = 13.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -384,7 +386,7 @@ private fun CameraRow(cam: CameraInfo, selected: Boolean, onClick: () -> Unit) {
                     )
                 }
                 Text(
-                    cam.lastSeen,
+                    tr(cam.lastSeen),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     color = AgroTextMuted

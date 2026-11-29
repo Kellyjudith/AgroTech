@@ -56,7 +56,7 @@ import kotlinx.coroutines.delay
 fun CallScreen(
     onEnd: () -> Unit,
     name: String = tr("Soporte Agrotech"),
-    title: String = "llamada",
+    title: String = tr("Llamada"),
     usePersonIcon: Boolean = false
 ) {
     // -1 = llamando; >= 0 = segundos transcurridos

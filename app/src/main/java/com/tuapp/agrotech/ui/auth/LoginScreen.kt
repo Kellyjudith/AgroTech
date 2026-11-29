@@ -197,7 +197,7 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                tr("AgroTech Pro v2.4.0 • Sistema de Gestión de Precisión"),
+                tr("AgroTech Pro v1.0 • Sistema de Gestión de Precisión"),
                 color = Color(0xFF8A8A8A),
                 fontSize = 11.sp
             )

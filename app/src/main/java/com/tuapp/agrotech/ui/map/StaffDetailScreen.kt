@@ -138,7 +138,7 @@ fun StaffDetailScreen(
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(worker.name, color = AgroTitle, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-                        Text("${worker.role} • ${worker.idCode}", color = AgroTextMuted, fontSize = 14.sp)
+                        Text("${tr(worker.role)} • ${worker.idCode}", color = AgroTextMuted, fontSize = 14.sp)
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(
@@ -198,7 +198,7 @@ fun StaffDetailScreen(
                 Text(tr("Estado Operativo"), color = AgroTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
             }
 
-            StatusCard(Icons.Outlined.LocationOn, tr("UBICACIÓN ACTUAL"), worker.place) {
+            StatusCard(Icons.Outlined.LocationOn, tr("UBICACIÓN ACTUAL"), tr(worker.place)) {
                 Text(
                     tr("Ver Mapa"),
                     color = Color(0xFF1E6FD9),

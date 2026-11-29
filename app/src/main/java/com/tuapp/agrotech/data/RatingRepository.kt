@@ -2,6 +2,7 @@ package com.tuapp.agrotech.data
 
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.tuapp.agrotech.ui.common.tr
 
 /**
  * Valoraciones de la app en Cloud Firestore (colección "ratings"):
@@ -20,7 +21,7 @@ object RatingRepository {
             )
         )
             .addOnSuccessListener { onResult(null) }
-            .addOnFailureListener { onResult("No se pudo enviar la valoración: ${it.localizedMessage}") }
+            .addOnFailureListener { onResult(tr("No se pudo enviar la valoración") + ": " + it.localizedMessage) }
         // Sin internet Firestore la guarda y la sube después; no hace falta esperar la respuesta
         if (SettingsRepository.offlineMode) onResult(null)
     }

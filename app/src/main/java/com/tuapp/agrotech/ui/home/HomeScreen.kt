@@ -1,6 +1,7 @@
 package com.tuapp.agrotech.ui.home
 
 import com.tuapp.agrotech.ui.theme.AgroTextMuted
+import com.tuapp.agrotech.ui.theme.AgroSurfaceAlt
 
 import com.tuapp.agrotech.ui.theme.AgroSurface
 
@@ -203,7 +204,7 @@ fun HomeScreen(
 
             // Consejo de seguridad
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F2F4)),
+                colors = CardDefaults.cardColors(containerColor = AgroSurfaceAlt),
                 border = BorderStroke(1.dp, AgroBorder),
                 shape = RoundedCornerShape(16.dp)
             ) {

@@ -250,7 +250,7 @@ fun SupportScreen(
                 }
 
                 Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("AGROTECH PRO V2.4.0", color = AgroTextMuted, fontSize = 11.sp)
+                    Text("AGROTECH PRO V1.0", color = AgroTextMuted, fontSize = 11.sp)
                     Spacer(Modifier.height(10.dp))
                     Text("© 2026 AgroTech Solutions S.A.", color = AgroTextHint, fontSize = 11.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))

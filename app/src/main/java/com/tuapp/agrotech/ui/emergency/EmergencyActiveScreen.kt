@@ -115,7 +115,7 @@ fun EmergencyActiveScreen(onStop: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(tr("UBICACIÓN ACTUAL"), color = AgroOrange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(EmergencyRepository.LOCATION_TEXT, fontWeight = FontWeight.SemiBold)
+                    Text(tr(EmergencyRepository.LOCATION_TEXT), fontWeight = FontWeight.SemiBold)
                     Text(tr("Coordenadas: {0}", EmergencyRepository.COORDINATES), color = AgroTextMuted, fontSize = 12.sp)
                 }
             }

@@ -15,6 +15,7 @@ import com.tuapp.agrotech.ui.theme.AgroSurface
 import com.tuapp.agrotech.ui.theme.AgroBorder
 
 import com.tuapp.agrotech.ui.common.tr
+import com.tuapp.agrotech.ui.common.appLocale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,12 +88,13 @@ fun HistoryScreen(onBack: () -> Unit, onBell: () -> Unit, onFullMap: () -> Unit)
     var who by remember { mutableStateOf(ALL_WHO) }
     var zone by remember { mutableStateOf(ALL_ZONES) }
 
-    val dateLabel = remember {
+    // Se recalcula al cambiar de idioma (el mes sale en el idioma elegido)
+    val dateLabel = run {
         val d = LocalDate.now()
-        val month = d.month.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("es"))
+        val month = d.month.getDisplayName(TextStyle.SHORT, appLocale())
             .trimEnd('.')
             .replaceFirstChar { it.uppercase() }
-        "Hoy, ${d.dayOfMonth} $month"
+        tr("Hoy, {0}", "${d.dayOfMonth} $month")
     }
 
     val entries = WorkerRepository.activities.filter { a ->
@@ -236,7 +238,7 @@ fun HistoryScreen(onBack: () -> Unit, onBell: () -> Unit, onFullMap: () -> Unit)
                 entries.forEachIndexed { i, a ->
                     val worker = WorkerRepository.workers.firstOrNull { it.name == a.workerName }
                         ?: Worker("0", a.workerName, "", a.status, "", null, 0, 0f, 0f, "")
-                    TimelineItem(worker.copy(status = a.status), a.time, a.text, a.place, isLast = i == entries.lastIndex)
+                    TimelineItem(worker.copy(status = a.status), a.time, tr(a.text), tr(a.place), isLast = i == entries.lastIndex)
                 }
             }
         }

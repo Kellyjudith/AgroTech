@@ -131,15 +131,15 @@ private fun NotificationItem(
     onAction: (String) -> Unit
 ) {
     val (icon, iconTint, iconBg) = when (n.type) {
-        NotifType.ALERT -> Triple(Icons.Outlined.Shield, AgroOrange, Color(0xFFFCE3D3))
+        NotifType.ALERT -> Triple(Icons.Outlined.Shield, AgroOrange, AgroOrangeLight)
         NotifType.WARNING -> Triple(Icons.Outlined.Warning, AgroOrange, AgroOrangeLight)
         NotifType.SUCCESS -> Triple(Icons.Outlined.CheckCircle, AgroGreen, AgroSurfaceAlt)
         NotifType.INFO -> Triple(Icons.Outlined.Info, AgroText, AgroSurfaceAlt)
     }
     val rowBg = when {
         n.read -> Color.Transparent
-        n.type == NotifType.ALERT -> Color(0xFFFBEFE8)
-        else -> Color(0xFFE6F3EF)
+        n.type == NotifType.ALERT -> AgroOrangeLight
+        else -> AgroGreenLight
     }
 
     Row(
@@ -172,7 +172,7 @@ private fun NotificationItem(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    n.title.uppercase(),
+                    tr(n.title).uppercase(),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = if (n.read) AgroTextMuted else AgroText,
@@ -185,11 +185,11 @@ private fun NotificationItem(
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(Modifier.width(3.dp))
-                Text(n.time, fontSize = 11.sp, color = AgroTextMuted)
+                Text(tr(n.time), fontSize = 11.sp, color = AgroTextMuted)
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                n.body,
+                tr(n.body),
                 fontSize = 14.sp,
                 color = if (n.read) AgroTextMuted else AgroText
             )
@@ -204,7 +204,7 @@ private fun NotificationItem(
                             border = BorderStroke(1.dp, AgroGreen),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = AgroGreen)
                         ) {
-                            Text(n.actionLabel, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(tr(n.actionLabel), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                             Spacer(Modifier.width(6.dp))
                             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                         }

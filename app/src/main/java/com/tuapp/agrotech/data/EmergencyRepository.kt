@@ -8,6 +8,6 @@ object EmergencyRepository {
     var active by mutableStateOf(false)
 
     // Datos de ejemplo del diseño; luego vendrán del GPS
-    const val LOCATION_TEXT = "Sector Norte - Lote #42 (Cerca del Establo)"
-    const val COORDINATES = "-34.6037, -58.3816"
+    const val LOCATION_TEXT = "Sector Norte - Lote 42 (cerca del establo)"
+    const val COORDINATES = "21.8853, -102.2916"
 }

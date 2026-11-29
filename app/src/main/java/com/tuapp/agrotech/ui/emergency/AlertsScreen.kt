@@ -90,7 +90,7 @@ fun AlertsScreen(onActivate: () -> Unit, onBack: () -> Unit, onCallBase: () -> U
                 Modifier
                     .size(150.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFFCE8DA)),
+                    .background(AgroOrangeLight.copy(alpha = 0.6f)),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -119,14 +119,14 @@ fun AlertsScreen(onActivate: () -> Unit, onBack: () -> Unit, onCallBase: () -> U
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFF3EEE9))
+                    .background(AgroSurfaceAlt)
                     .padding(14.dp)
             ) {
                 Icon(Icons.Default.LocationOn, contentDescription = null, tint = AgroOrange)
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(tr("UBICACIÓN ACTUAL"), color = AgroOrange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text(EmergencyRepository.LOCATION_TEXT, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text(tr(EmergencyRepository.LOCATION_TEXT), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     Text(tr("Coordenadas: {0}", EmergencyRepository.COORDINATES), color = AgroTextMuted, fontSize = 12.sp)
                 }
             }

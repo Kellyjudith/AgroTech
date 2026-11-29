@@ -196,7 +196,7 @@ fun ChatScreen(
                         Modifier
                             .widthIn(max = 290.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(if (m.fromUser) AgroGreen else Color.White)
+                            .background(if (m.fromUser) AgroGreen else AgroSurface)
                             .then(
                                 if (m.fromUser) Modifier
                                 else Modifier.border(1.dp, AgroBorder, RoundedCornerShape(16.dp))
