@@ -25,6 +25,9 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun CameraPlayer(
@@ -46,14 +49,26 @@ fun CameraPlayer(
 
     LaunchedEffect(player, muted) { player.volume = if (muted) 0f else 1f }
 
-    DisposableEffect(player) {
+    // Pausa el video cuando la app pasa a segundo plano (no gasta datos ni batería)
+    // y lo reanuda al volver. Al salir de la pantalla se libera el reproductor.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(player, lifecycleOwner) {
         val listener = object : Player.Listener {
             override fun onPlayerError(e: PlaybackException) {
                 error = tr("No se pudo reproducir la cámara")
             }
         }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> player.pause()
+                Lifecycle.Event.ON_START -> player.play()
+                else -> Unit
+            }
+        }
         player.addListener(listener)
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             player.removeListener(listener)
             player.release()
         }

@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.Worker
 import com.tuapp.agrotech.ui.common.tr
+import com.tuapp.agrotech.ui.common.OptionalImage
+import com.tuapp.agrotech.ui.common.AppImages
 import com.tuapp.agrotech.data.WorkerStatus
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
@@ -65,12 +67,15 @@ fun WorkerAvatar(
                 .background(avatarColorFor(worker.id)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                initialsOf(worker.name),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = (size.value * 0.34f).sp
-            )
+            // Foto opcional: res/drawable/trabajador_<nombre> (p. ej. trabajador_karol_mendoza)
+            OptionalImage("trabajador_" + AppImages.slug(worker.name), Modifier.fillMaxSize()) {
+                Text(
+                    initialsOf(worker.name),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (size.value * 0.34f).sp
+                )
+            }
         }
         if (showStatus) {
             Box(

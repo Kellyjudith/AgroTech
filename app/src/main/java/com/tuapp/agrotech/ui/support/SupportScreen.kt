@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
+import com.tuapp.agrotech.ui.common.OptionalImage
 import com.tuapp.agrotech.ui.theme.AgroGreen
 
 // Datos de contacto de soporte. Cambiar por los reales del equipo.
@@ -127,6 +128,13 @@ fun SupportScreen(
                     .height(150.dp)
                     .background(Brush.verticalGradient(listOf(Color(0xFF39453F), Color(0xFF101A15))))
             ) {
+                // Foto opcional (res/drawable/contacto_header) oscurecida abajo para leer el título
+                OptionalImage("contacto_header", Modifier.matchParentSize()) {}
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
+                )
                 Column(
                     Modifier
                         .align(Alignment.BottomStart)

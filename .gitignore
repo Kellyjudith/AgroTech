@@ -14,3 +14,7 @@
 .cxx
 local.properties
 /.kotlin
+# Llaves de firma: nunca se suben a GitHub
+*.jks
+*.keystore
+/app/release/

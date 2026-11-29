@@ -74,6 +74,8 @@ import com.tuapp.agrotech.data.HealthStatus
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.data.weightLabel
 import com.tuapp.agrotech.ui.common.AgroTopBar
+import com.tuapp.agrotech.ui.common.OptionalImage
+import com.tuapp.agrotech.ui.common.AppImages
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenLight
 import com.tuapp.agrotech.ui.theme.AgroOrange
@@ -337,7 +339,10 @@ private fun AnimalCard(a: Animal, onClick: () -> Unit) {
                     .background(Brush.verticalGradient(listOf(Color(0xFFA68A64), Color(0xFF5A4630)))),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Pets, contentDescription = null, tint = Color.White.copy(alpha = 0.85f))
+                // Foto opcional por raza: res/drawable/raza_<raza> (p. ej. raza_angus_negro)
+                OptionalImage("raza_" + AppImages.slug(a.breed), Modifier.fillMaxSize()) {
+                    Icon(Icons.Default.Pets, contentDescription = null, tint = Color.White.copy(alpha = 0.85f))
+                }
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {

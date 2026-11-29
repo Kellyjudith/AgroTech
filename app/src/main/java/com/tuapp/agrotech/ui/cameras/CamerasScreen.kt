@@ -83,7 +83,8 @@ fun CamerasScreen(
     onEmergency: () -> Unit
 ) {
     val cameras = CameraRepository.cameras
-    var selectedId by remember { mutableStateOf(cameras.first { it.online }.id) }
+    // Si ninguna cámara está en línea no se cierra la app: se elige la primera de la lista
+    var selectedId by remember { mutableStateOf((cameras.firstOrNull { it.online } ?: cameras.first()).id) }
     val selected = CameraRepository.getById(selectedId) ?: cameras.first()
     var muted by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableIntStateOf(0) }

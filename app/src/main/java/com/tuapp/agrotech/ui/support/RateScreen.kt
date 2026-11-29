@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.data.RatingRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
+import com.tuapp.agrotech.ui.common.OptionalImage
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
 
@@ -95,7 +96,9 @@ fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
                     .background(Brush.verticalGradient(listOf(Color(0xFFDDA796), Color(0xFFCB8774)))),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = Color.White, modifier = Modifier.size(96.dp))
+                OptionalImage("valorar_header", Modifier.fillMaxSize()) {
+                    Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = Color.White, modifier = Modifier.size(96.dp))
+                }
             }
 
             Spacer(Modifier.height(20.dp))

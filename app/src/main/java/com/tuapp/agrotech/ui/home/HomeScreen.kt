@@ -63,6 +63,7 @@ import com.tuapp.agrotech.data.CameraRepository
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.data.SettingsRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
+import com.tuapp.agrotech.ui.common.OptionalImage
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenLight
 import com.tuapp.agrotech.ui.theme.AgroOrange
@@ -73,7 +74,7 @@ private data class ModuleCard(
     val title: String,
     val icon: ImageVector,
     val colors: List<Color>,
-    val image: Int?,          // Cuando exportes la foto: R.drawable.home_camaras, etc.
+    val image: String,        // Foto opcional en res/drawable (si no existe se usa el degradado)
     val badge: String?,
     val right: String,
     val status: String,
@@ -93,17 +94,17 @@ fun HomeScreen(
     val modules = listOf(
         ModuleCard(
             tr("Cámaras de Seguridad"), Icons.Default.CameraAlt,
-            listOf(Color(0xFF6B7B58), Color(0xFF2B3624)), null, tr("HD"),
+            listOf(Color(0xFF6B7B58), Color(0xFF2B3624)), "home_camaras", tr("HD"),
             tr("{0} activas", CameraRepository.onlineCount), tr("Monitoreo en vivo"), "tab_cameras"
         ),
         ModuleCard(
             tr("Ganado RFID"), Icons.Default.LocalOffer,
-            listOf(Color(0xFF9A7545), Color(0xFF4A3520)), null, null,
+            listOf(Color(0xFF9A7545), Color(0xFF4A3520)), "home_ganado", null,
             tr("Escaneo reciente"), tr("{0} identificados", AnimalRepository.animals.size), "tab_rfid"
         ),
         ModuleCard(
             tr("Localización Personal"), Icons.Default.LocationOn,
-            listOf(Color(0xFF727980), Color(0xFF2E3338)), null, null,
+            listOf(Color(0xFF727980), Color(0xFF2E3338)), "home_personal", null,
             tr("Mapa en tiempo real"), tr("Todos en zona"), "tab_map"
         )
     )
@@ -271,14 +272,7 @@ private fun ModuleCardView(m: ModuleCard, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .height(130.dp)
         ) {
-            if (m.image != null) {
-                Image(
-                    painter = painterResource(m.image),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
+            OptionalImage(m.image, Modifier.fillMaxSize()) {
                 Box(
                     Modifier
                         .fillMaxSize()

@@ -60,6 +60,8 @@ import com.tuapp.agrotech.data.HealthStatus
 import com.tuapp.agrotech.ui.common.AgroButton
 import com.tuapp.agrotech.ui.common.AgroDropdown
 import com.tuapp.agrotech.ui.common.AgroTopBar
+import com.tuapp.agrotech.ui.common.OptionalImage
+import com.tuapp.agrotech.ui.common.AppImages
 import com.tuapp.agrotech.ui.common.FieldTitle
 import com.tuapp.agrotech.ui.common.FormCard
 import com.tuapp.agrotech.ui.common.FormSectionTitle
@@ -99,7 +101,9 @@ fun AnimalDetailScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onHom
                     .background(Brush.verticalGradient(listOf(Color(0xFF7A8F6A), Color(0xFF3E4F36)))),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Pets, contentDescription = null, tint = Color.White.copy(alpha = 0.75f), modifier = Modifier.size(72.dp))
+                OptionalImage("raza_" + AppImages.slug(animal.breed), Modifier.fillMaxSize()) {
+                    Icon(Icons.Default.Pets, contentDescription = null, tint = Color.White.copy(alpha = 0.75f), modifier = Modifier.size(72.dp))
+                }
             }
 
             Spacer(Modifier.height(16.dp))

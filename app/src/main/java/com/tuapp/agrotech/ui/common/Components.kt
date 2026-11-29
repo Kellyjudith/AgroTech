@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -62,9 +64,26 @@ fun AgroBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
                 Brush.verticalGradient(
                     listOf(Color(0xFF55654F), Color(0xFF2C382B), Color(0xFF131A13))
                 )
-            ),
-        content = content
-    )
+            )
+    ) {
+        // Foto de fondo opcional (res/drawable/fondo_login) con una capa oscura para leer el texto
+        val context = LocalContext.current
+        val photo = remember { AppImages.find(context, "fondo_login") }
+        if (photo != null) {
+            Image(
+                painter = painterResource(photo),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(Color.Black.copy(alpha = 0.55f))
+            )
+        }
+        content()
+    }
 }
 
 @Composable

@@ -42,29 +42,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.ui.common.AgroButton
+import com.tuapp.agrotech.ui.common.OptionalImage
 import com.tuapp.agrotech.ui.theme.AgroBg
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
 import com.tuapp.agrotech.ui.theme.AgroGreenLight
 import kotlinx.coroutines.launch
 
-private data class Slide(val icon: ImageVector, val title: String, val text: String)
+private data class Slide(val icon: ImageVector, val title: String, val text: String, val image: String)
 
 private val slides get() = listOf(
     Slide(
         Icons.Default.LocalOffer,
         tr("Gestión Ganadera RFID"),
-        tr("Rastreo de precisión para cada animal. Controle salud, peso y movimientos con tecnología de escaneo industrial.")
+        tr("Rastreo de precisión para cada animal. Controle salud, peso y movimientos con tecnología de escaneo industrial."),
+        "onboarding_rfid"
     ),
     Slide(
         Icons.Default.Videocam,
         tr("Cámaras de Seguridad"),
-        tr("Supervise todas las cámaras de su finca en vivo y reciba alertas al instante.")
+        tr("Supervise todas las cámaras de su finca en vivo y reciba alertas al instante."),
+        "onboarding_camaras"
     ),
     Slide(
         Icons.Default.LocationOn,
         tr("Localización del Personal"),
-        tr("Sepa dónde está su equipo en todo momento y reaccione rápido ante una emergencia.")
+        tr("Sepa dónde está su equipo en todo momento y reaccione rápido ante una emergencia."),
+        "onboarding_personal"
     )
 )
 
@@ -140,7 +144,9 @@ private fun SlideContent(slide: Slide) {
                 .background(Brush.verticalGradient(listOf(Color(0xFF2F8F68), AgroGreenDark))),
             contentAlignment = Alignment.Center
         ) {
-            Icon(slide.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(96.dp))
+            OptionalImage(slide.image, Modifier.fillMaxSize()) {
+                Icon(slide.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(96.dp))
+            }
         }
         Spacer(Modifier.height(28.dp))
         Box(
