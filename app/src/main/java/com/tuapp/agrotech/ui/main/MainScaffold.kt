@@ -6,6 +6,7 @@ import com.tuapp.agrotech.ui.theme.AgroSurface
 
 import com.tuapp.agrotech.ui.common.tr
 import com.tuapp.agrotech.ui.common.PlaceholderScreen
+import com.tuapp.agrotech.ui.stats.StatsScreen
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -100,6 +101,7 @@ object MainRoutes {
     const val STAFF_EDIT = "staff_edit/{id}"
     const val STAFF_HISTORY = "staff_history"
     const val MAP_FULL = "map_full"
+    const val STATS = "stats"
 }
 
 @Composable
@@ -120,7 +122,7 @@ fun MainScaffold(onLogout: () -> Unit) {
     )
     val hideBar = setOf(
         MainRoutes.EMERGENCY, MainRoutes.EMERGENCY_CALL, MainRoutes.CAMERA_DETAIL,
-        MainRoutes.SUPPORT_CALL, MainRoutes.STAFF_CALL, MainRoutes.MAP_FULL
+        MainRoutes.SUPPORT_CALL, MainRoutes.STAFF_CALL, MainRoutes.MAP_FULL, MainRoutes.STATS
     )
     val idArg = listOf(navArgument("id") { type = NavType.StringType })
 
@@ -174,8 +176,12 @@ fun MainScaffold(onLogout: () -> Unit) {
                 HomeScreen(
                     onEmergency = { nav.navigate(MainRoutes.ALERTS) },
                     onNavigate = { route -> goToTab(route) },
-                    onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) }
+                    onBell = { nav.navigate(MainRoutes.NOTIFICATIONS) },
+                    onStats = { nav.navigate(MainRoutes.STATS) }
                 )
+            }
+            screen(MainRoutes.STATS) {
+                StatsScreen(onBack = { nav.popBackStack() })
             }
 
             // Mapa y Personal

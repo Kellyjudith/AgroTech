@@ -40,10 +40,18 @@ private val DarkColors = darkColorScheme(
 @Composable
 fun AgrotechTheme(
     darkTheme: Boolean = false,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val base = if (darkTheme) DarkColors else LightColors
+    // Alto contraste: textos secundarios y contornos más marcados
+    val colors = if (!highContrast) base else if (darkTheme) {
+        base.copy(onSurfaceVariant = Color(0xFFE6EEE8), outline = Color(0xFFB5C4BA), outlineVariant = Color(0xFF7D9488))
+    } else {
+        base.copy(onSurfaceVariant = Color(0xFF2E363C), outline = Color(0xFF4A545B), outlineVariant = Color(0xFF8E9AA2))
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colors,
         typography = Typography,
         content = content
     )

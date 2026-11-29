@@ -22,7 +22,8 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             AgrotechTheme(
-                darkTheme = SettingsRepository.darkTheme
+                darkTheme = SettingsRepository.darkTheme,
+                highContrast = SettingsRepository.highContrast
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

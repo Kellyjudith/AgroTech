@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocalOffer
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -58,6 +60,7 @@ import com.tuapp.agrotech.data.AnimalRepository
 import com.tuapp.agrotech.data.AuthRepository
 import com.tuapp.agrotech.data.CameraRepository
 import com.tuapp.agrotech.data.NotificationRepository
+import com.tuapp.agrotech.data.SettingsRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenLight
@@ -80,7 +83,8 @@ private data class ModuleCard(
 fun HomeScreen(
     onEmergency: () -> Unit,
     onNavigate: (String) -> Unit,
-    onBell: () -> Unit
+    onBell: () -> Unit,
+    onStats: () -> Unit = {}
 ) {
     val firstName = (AuthRepository.currentUser?.name ?: tr("Administrador")).substringBefore(" ")
     val animals = String.format(Locale.US, "%,d", AnimalRepository.animals.size)
@@ -128,6 +132,27 @@ fun HomeScreen(
                 StatCard(Icons.Default.VerifiedUser, "100%", tr("SEGURO"), Modifier.weight(1f))
             }
 
+            // Acceso a la pantalla de estadísticas
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(AgroGreenLight)
+                    .clickable(onClick = onStats)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.BarChart, contentDescription = null, tint = AgroGreen)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    tr("Ver estadísticas de la finca"),
+                    color = AgroGreen,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = AgroGreen)
+            }
+
             // Botón de emergencia
             Column(
                 Modifier
@@ -159,9 +184,18 @@ fun HomeScreen(
             ) {
                 Text(tr("Módulos de Gestión"), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(tr("En línea"), color = AgroGreen, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    // Refleja el modo fuera de línea de Perfil
+                    val offline = SettingsRepository.offlineMode
+                    val netColor = if (offline) AgroOrange else AgroGreen
+                    Text(
+                        if (offline) tr("Fuera de línea") else tr("En línea"),
+                        color = netColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp
+                    )
                     Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Default.Wifi, contentDescription = null, tint = AgroGreen, modifier = Modifier.size(16.dp))
+                    Icon(
+                        if (offline) Icons.Default.WifiOff else Icons.Default.Wifi,
+                        contentDescription = null, tint = netColor, modifier = Modifier.size(16.dp)
+                    )
                 }
             }
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tuapp.agrotech.data.AuthRepository
+import com.tuapp.agrotech.data.AppPrefs
 import com.tuapp.agrotech.ui.common.AgroBackground
 import com.tuapp.agrotech.ui.common.AgroButton
 import com.tuapp.agrotech.ui.common.AgroField
@@ -51,9 +52,10 @@ import com.tuapp.agrotech.ui.common.AgroLogo
 import com.tuapp.agrotech.ui.theme.AgroGreen
 
 class LoginViewModel : ViewModel() {
-    var email by mutableStateOf("")
+    // "Recordarme": el correo se guarda en el teléfono y se rellena la próxima vez
+    var email by mutableStateOf(AppPrefs.getString("remember_email") ?: "")
     var password by mutableStateOf("")
-    var remember by mutableStateOf(false)
+    var remember by mutableStateOf(AppPrefs.getString("remember_email") != null)
     var error by mutableStateOf<String?>(null)
     var loading by mutableStateOf(false)
 
@@ -67,7 +69,12 @@ class LoginViewModel : ViewModel() {
         error = null
         AuthRepository.login(email.trim(), password) { result ->
             loading = false
-            if (result == null) onSuccess() else error = tr(result)
+            if (result == null) {
+                AppPrefs.putString("remember_email", if (remember) email.trim() else null)
+                onSuccess()
+            } else {
+                error = tr(result)
+            }
         }
     }
 }

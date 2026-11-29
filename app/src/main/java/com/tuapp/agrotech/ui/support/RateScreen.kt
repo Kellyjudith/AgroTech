@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.NotificationRepository
+import com.tuapp.agrotech.data.RatingRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
@@ -68,6 +69,8 @@ fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
     var stars by remember { mutableIntStateOf(0) }
     var comment by remember { mutableStateOf("") }
     var sent by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         AgroTopBar(
@@ -171,8 +174,15 @@ fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
 
                 Spacer(Modifier.height(16.dp))
                 Button(
-                    onClick = { sent = true },
-                    enabled = stars > 0,
+                    onClick = {
+                        // Se guarda en Firestore (colección ratings)
+                        sending = true
+                        RatingRepository.send(stars, comment.trim()) { result ->
+                            sending = false
+                            if (result == null) sent = true else error = tr(result)
+                        }
+                    },
+                    enabled = stars > 0 && !sending,
                     modifier = Modifier.fillMaxWidth().height(54.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -183,7 +193,10 @@ fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text(tr("ENVIAR VALORACIÓN"), fontWeight = FontWeight.Bold)
+                    Text(if (sending) tr("ENVIANDO...") else tr("ENVIAR VALORACIÓN"), fontWeight = FontWeight.Bold)
+                }
+                error?.let {
+                    Text(it, color = Color(0xFFC62828), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
                 }
                 Spacer(Modifier.height(10.dp))
                 OutlinedButton(

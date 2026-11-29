@@ -293,7 +293,7 @@ fun ProfileScreen(
                     ) {
 
                         SegmentedPill(
-                            listOf("KM", tr("Hectáreas")),
+                            listOf("km²", tr("Hectáreas")),
                             if (SettingsRepository.unitsKm) 0 else 1
                         ) {
 

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.ui.theme.AgroOrange
+import com.tuapp.agrotech.data.SettingsRepository
 
 @Composable
 fun AgroTopBar(
@@ -68,7 +69,8 @@ fun AgroTopBar(
                             contentDescription = tr("Notificaciones"),
                             modifier = Modifier.align(Alignment.Center)
                         )
-                        if (bellDot) {
+                        // El aviso solo aparece si las notificaciones están activadas en Perfil
+                        if (bellDot && SettingsRepository.pushEnabled) {
                             Box(
                                 Modifier
                                     .size(9.dp)

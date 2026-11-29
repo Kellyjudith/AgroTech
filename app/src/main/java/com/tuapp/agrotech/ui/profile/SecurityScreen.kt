@@ -84,7 +84,6 @@ fun SecurityScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val bioAvailable = remember { canUseBiometric(context) }
     var bioEnabled by remember { mutableStateOf(AuthRepository.biometricEnabled) }
-    var twoFactor by remember { mutableStateOf(SettingsRepository.twoFactor) }
     var pinActive by remember { mutableStateOf(AuthRepository.pin != null) }
 
     var currentPass by remember { mutableStateOf("") }
@@ -99,12 +98,13 @@ fun SecurityScreen(onBack: () -> Unit) {
     var sessionsOpen by remember { mutableStateOf(true) }
     val sessions = remember {
         mutableStateListOf(
-            Session("1", "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", tr("Esta sesión • Ahora"), true),
-            Session("2", "Samsung Galaxy Tab", tr("Hace 2 días"), false)
+            // Solo se muestra el dispositivo actual (dato real del teléfono)
+            Session("1", "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", tr("Esta sesión • Ahora"), true)
         )
     }
 
-    val score = listOf(pinActive, bioEnabled, twoFactor).count { it }
+    // Contraseña + huella + PIN = Alto; contraseña + uno de los dos = Estándar
+    val score = listOf(pinActive, bioEnabled).count { it }
     val level = when {
         score >= 2 -> tr("Alto")
         score == 1 -> tr("Estándar")
@@ -225,21 +225,6 @@ fun SecurityScreen(onBack: () -> Unit) {
                         AuthRepository.biometricEnabled = it
                     }, enabled = bioAvailable)
                 }
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(Icons.Default.PhoneAndroid, tint = Color(0xFF2F6FDB), bg = Color(0xFFE6EFFC))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(tr("Verificación (2FA)"), fontWeight = FontWeight.Bold)
-                        Text(tr("Doble factor de seguridad"), color = AgroTextMuted, fontSize = 13.sp)
-                    }
-                    AgroSwitch(twoFactor, {
-                        twoFactor = it
-                        SettingsRepository.twoFactor = it
-                    })
-                }
             }
 
             // PIN (función de la app que ya teníamos)
@@ -352,15 +337,6 @@ fun SecurityScreen(onBack: () -> Unit) {
                 }
             }
 
-            OutlinedButton(
-                onClick = { sessions.removeAll { !it.current } },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(tr("Cerrar Sesión en todos los dispositivos"), color = AgroOrange, fontWeight = FontWeight.SemiBold)
-            }
             Spacer(Modifier.height(8.dp))
         }
     }
