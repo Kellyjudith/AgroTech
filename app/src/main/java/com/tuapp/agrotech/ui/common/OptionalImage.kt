@@ -16,7 +16,7 @@ import java.text.Normalizer
  * Si el archivo todavía no existe, se muestra el diseño de respaldo (degradado, ícono o iniciales).
  * Así se pueden agregar las fotos al final sin tocar código y la app nunca deja de compilar.
  *
- * Nombres que buscan las pantallas (ver IMAGENES.md en la raíz del proyecto):
+ * Nombres que buscan las pantallas (ver la "Guía para agregar imágenes" en PDF):
  *   home_camaras, home_ganado, home_personal, onboarding_rfid, onboarding_camaras,
  *   onboarding_personal, contacto_header, valorar_header, fondo_login,
  *   raza_<raza> (p. ej. raza_angus_negro) y trabajador_<nombre> (p. ej. trabajador_karol_mendoza)
