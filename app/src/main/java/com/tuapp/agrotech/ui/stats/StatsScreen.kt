@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Vaccines
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.MonitorWeight
@@ -36,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.AnimalRepository
 import com.tuapp.agrotech.data.HealthStatus
+import com.tuapp.agrotech.data.RatingRepository
 import com.tuapp.agrotech.data.SettingsRepository
 import com.tuapp.agrotech.data.WorkerRepository
 import com.tuapp.agrotech.data.WorkerStatus
@@ -89,6 +92,7 @@ private fun healthColor(s: HealthStatus): Color = when (s) {
  */
 @Composable
 fun StatsScreen(onBack: () -> Unit) {
+    LaunchedEffect(Unit) { RatingRepository.startListening() }
     val activity = LocalContext.current as? Activity
     DisposableEffect(Unit) {
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -110,6 +114,7 @@ fun StatsScreen(onBack: () -> Unit) {
     val sectorBars = animals.groupBy { it.sector.ifBlank { "—" } }
         .map { (sector, list) -> BarItem(sector, list.size, Color(0xFF2F6FDB)) }
         .sortedBy { it.label }
+    val ratingBars = (5 downTo 1).map { n -> BarItem("$n ★", RatingRepository.countFor(n), Color(0xFFFFB300)) }
 
     val avgWeight = if (total == 0) 0.0 else animals.sumOf { it.weightKg } / total
     val needAttention = animals.count {
@@ -166,6 +171,7 @@ fun StatsScreen(onBack: () -> Unit) {
                 )
                 KpiCard(Icons.Default.Warning, tr("REQUIEREN ATENCIÓN"), "$needAttention", AgroOrange, AgroOrangeLight)
                 KpiCard(Icons.Default.Groups, tr("PERSONAL ACTIVO"), "$active / ${workers.size}", AgroGreen, AgroGreenLight)
+                KpiCard(Icons.Default.Star, tr("VALORACIÓN PROMEDIO"), String.format(Locale.US, "%.1f / 5", RatingRepository.average), Color(0xFFFFB300), AgroOrangeLight)
                 // La unidad (hectáreas o km²) se elige en Perfil → Unidades de medida
                 KpiCard(
                     Icons.Default.Landscape, tr("SUPERFICIE DE LA FINCA"),
@@ -183,6 +189,7 @@ fun StatsScreen(onBack: () -> Unit) {
             ) {
                 ChartCard(tr("Ganado por estado de salud")) { BarChart(healthBars) }
                 ChartCard(tr("Ganado por raza")) { BarChart(breedBars) }
+                ChartCard(tr("Valoraciones de la app") + " (" + RatingRepository.count + ")") { BarChart(ratingBars) }
             }
 
             // Columna 3: personal y sectores

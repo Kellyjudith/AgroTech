@@ -1,11 +1,15 @@
 
 package com.tuapp.agrotech.ui.theme
 
+import android.app.Activity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val LightColors = lightColorScheme(
     primary = AgroGreen,
@@ -49,6 +53,15 @@ fun AgrotechTheme(
         base.copy(onSurfaceVariant = Color(0xFFE6EEE8), outline = Color(0xFFB5C4BA), outlineVariant = Color(0xFF7D9488))
     } else {
         base.copy(onSurfaceVariant = Color(0xFF2E363C), outline = Color(0xFF4A545B), outlineVariant = Color(0xFF8E9AA2))
+    }
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
     }
     MaterialTheme(
         colorScheme = colors,

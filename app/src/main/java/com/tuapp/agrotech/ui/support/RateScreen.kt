@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.tuapp.agrotech.data.NotificationRepository
 import com.tuapp.agrotech.data.RatingRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
@@ -67,6 +69,7 @@ import com.tuapp.agrotech.ui.theme.AgroGreenDark
 
 @Composable
 fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
+    LaunchedEffect(Unit) { RatingRepository.startListening() }
     var stars by remember { mutableIntStateOf(0) }
     var comment by remember { mutableStateOf("") }
     var sent by remember { mutableStateOf(false) }
@@ -107,6 +110,12 @@ fun RateScreen(onBack: () -> Unit, onBell: () -> Unit) {
                 Text(tr("¡Gracias por tu valoración!"), color = AgroTitle, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 Text(tr("Tu opinión nos ayuda a mejorar las herramientas de gestión para el campo."), color = AgroTextMuted, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    tr("Promedio actual: {0} de 5 · {1} valoraciones", String.format(Locale.US, "%.1f", RatingRepository.average), RatingRepository.count),
+                    color = AgroTextMuted,
+                    textAlign = TextAlign.Center
+                )
                 Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = onBack,

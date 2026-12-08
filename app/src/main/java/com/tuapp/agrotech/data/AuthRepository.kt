@@ -133,6 +133,7 @@ object AuthRepository {
      * Si no hay ninguno activado, se cierra la sesión por completo.
      */
     fun logout() {
+        RatingRepository.stopListening()
         if (!biometricEnabled && pin == null) auth.signOut()
         currentUser = null
     }
