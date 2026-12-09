@@ -1,6 +1,6 @@
 package com.tuapp.agrotech.data
 
-import androidx.compose.runtime.getValue
+import  androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.firebase.FirebaseNetworkException
@@ -13,6 +13,7 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import java.security.MessageDigest
+import com.tuapp.agrotech.ui.common.tr
 
 data class User(
     val id: String,
@@ -47,6 +48,28 @@ object AuthRepository {
 
     /** true si Firebase tiene una sesión guardada en este teléfono. */
     val hasSession: Boolean get() = auth.currentUser != null
+    private fun matchesRole(target: String, englishAlias: String? = null): Boolean {
+        val role = currentUser?.role?.trim().orEmpty()
+        if (role.isEmpty()) return false
+        return role.equals(target, ignoreCase = true) ||
+                role.equals(tr(target), ignoreCase = true) ||
+                (englishAlias != null && role.equals(englishAlias, ignoreCase = true))
+    }
+
+    val isAdmin: Boolean
+        get() = matchesRole("Administrador", "Administrator")
+
+    val isSupervisor: Boolean
+        get() = matchesRole("Supervisor")
+
+    val canDeleteAnimals: Boolean
+        get() = isAdmin || isSupervisor
+
+    val canManageStaff: Boolean
+        get() = isAdmin || isSupervisor
+
+    val canDeleteStaff: Boolean
+        get() = isAdmin
 
     // ---------------- Huella y PIN (guardados en el teléfono) ----------------
 
@@ -77,6 +100,8 @@ object AuthRepository {
     /** Carga el perfil del usuario con sesión guardada. Devuelve false si no hay sesión. */
     fun restoreSession(onLoaded: () -> Unit = {}): Boolean {
         val fu = auth.currentUser ?: return false
+        AnimalRepository.startListening()
+        WorkerRepository.startListening()
         if (currentUser?.id != fu.uid) loadProfile(onLoaded) else onLoaded()
         return true
     }
@@ -105,7 +130,11 @@ object AuthRepository {
 
     fun login(email: String, password: String, onResult: (String?) -> Unit) {
         auth.signInWithEmailAndPassword(email, password)
-            .addOnSuccessListener { loadProfile { onResult(null) } }
+            .addOnSuccessListener {
+                AnimalRepository.startListening()
+                WorkerRepository.startListening()
+                loadProfile { onResult(null) }
+            }
             .addOnFailureListener { onResult(message(it)) }
     }
 
@@ -115,6 +144,8 @@ object AuthRepository {
                 val uid = result.user?.uid ?: return@addOnSuccessListener onResult("No se pudo crear la cuenta")
                 val data = mapOf("name" to name, "email" to email, "role" to role, "phone" to "", "location" to "", "photoBase64" to "")
                 currentUser = User(uid, name, email, role)
+                AnimalRepository.startListening()
+                WorkerRepository.startListening()
                 userDoc(uid).set(data)
                     .addOnSuccessListener { onResult(null) }
                     .addOnFailureListener { onResult(message(it)) }
@@ -136,6 +167,8 @@ object AuthRepository {
      */
     fun logout() {
         RatingRepository.stopListening()
+        AnimalRepository.stopListening()
+        WorkerRepository.stopListening()
         if (!biometricEnabled && pin == null) auth.signOut()
         currentUser = null
     }

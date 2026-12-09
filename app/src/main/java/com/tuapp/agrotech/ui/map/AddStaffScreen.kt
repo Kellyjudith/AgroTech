@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuapp.agrotech.data.WorkerRepository
+import com.tuapp.agrotech.data.AuthRepository
 
 private val roles get() = listOf(
     tr("Vaquero"), tr("Veterinario/a"), tr("Operador de maquinaria"), tr("Vigilancia"), tr("Administrador")
@@ -113,21 +114,23 @@ fun AddStaffScreen(onBack: () -> Unit, onSaved: () -> Unit, workerId: String? = 
             )
         }
 
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = {
-                if (name.isBlank()) {
-                    error = tr("El nombre es obligatorio")
-                } else {
-                    if (editing != null) {
-                        WorkerRepository.update(editing.id, name.trim(), role, phone, active)
+        if (AuthRepository.canManageStaff) {
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = {
+                    if (name.isBlank()) {
+                        error = tr("El nombre es obligatorio")
                     } else {
-                        WorkerRepository.add(name.trim(), role, phone, active)
+                        if (editing != null) {
+                            WorkerRepository.update(editing.id, name.trim(), role, phone, active)
+                        } else {
+                            WorkerRepository.add(name.trim(), role, phone, active)
+                        }
+                        onSaved()
                     }
-                    onSaved()
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(if (editing != null) tr("GUARDAR CAMBIOS") else tr("GUARDAR PERSONAL")) }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(if (editing != null) tr("GUARDAR CAMBIOS") else tr("GUARDAR PERSONAL")) }
+        }
     }
 }

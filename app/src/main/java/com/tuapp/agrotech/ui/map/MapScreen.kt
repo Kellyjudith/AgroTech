@@ -74,6 +74,7 @@ import com.tuapp.agrotech.data.WorkerRepository
 import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroOrange
+import com.tuapp.agrotech.data.AuthRepository
 
 @Composable
 fun MapScreen(
@@ -226,15 +227,17 @@ fun MapScreen(
                     }
                 }
 
-                OutlinedButton(
-                    onClick = onAddStaff,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, AgroGreen)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = AgroGreen)
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("Agregar personal"), color = AgroGreen, fontWeight = FontWeight.SemiBold)
+                if (AuthRepository.canManageStaff) {
+                    OutlinedButton(
+                        onClick = onAddStaff,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, AgroGreen)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = AgroGreen)
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Agregar personal"), color = AgroGreen, fontWeight = FontWeight.SemiBold)
+                    }
                 }
 
                 WorkerRepository.error?.let { msg ->

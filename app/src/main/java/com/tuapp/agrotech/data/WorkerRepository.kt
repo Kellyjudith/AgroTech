@@ -113,6 +113,21 @@ object WorkerRepository {
         listen()
     }
 
+    fun startListening() {
+        listen()
+    }
+
+    fun stopListening() {
+        workersReg?.remove()
+        workersReg = null
+        activitiesReg?.remove()
+        activitiesReg = null
+        workers.clear()
+        activities.clear()
+        error = null
+        loading = true
+    }
+
     private fun listen() {
         if (workersReg == null) {
             workersReg = db.collection(WORKERS).addSnapshotListener { snapshot, e ->

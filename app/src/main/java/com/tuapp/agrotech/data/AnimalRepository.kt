@@ -102,6 +102,18 @@ object AnimalRepository {
         listen()
     }
 
+    fun startListening() {
+        listen()
+    }
+
+    fun stopListening() {
+        registration?.remove()
+        registration = null
+        animals.clear()
+        error = null
+        loading = true
+    }
+
     private fun listen() {
         if (registration != null) return
         // Sin orderBy en la consulta: así también aparecen documentos capturados a mano

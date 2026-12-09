@@ -78,7 +78,7 @@ import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
 import com.tuapp.agrotech.ui.theme.AgroOrange
-
+import com.tuapp.agrotech.data.AuthRepository
 @Composable
 fun StaffDetailScreen(
     id: String,
@@ -257,36 +257,45 @@ fun StaffDetailScreen(
                 }
             }
             // Editar / eliminar trabajador
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(
-                    onClick = onEdit,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, AgroGreenBorder)
+            if (AuthRepository.canManageStaff || AuthRepository.canDeleteStaff) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = null, tint = AgroTitle)
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("Editar"), color = AgroTitle, fontWeight = FontWeight.SemiBold)
-                }
-                OutlinedButton(
-                    onClick = { confirmDelete = true },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFFC62828))
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFC62828))
-                    Spacer(Modifier.width(8.dp))
-                    Text(tr("Eliminar"), color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
+                    if (AuthRepository.canManageStaff) {
+                        OutlinedButton(
+                            onClick = onEdit,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, AgroGreenBorder)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = null, tint = AgroTitle)
+                            Spacer(Modifier.width(8.dp))
+                            Text(tr("Editar"), color = AgroTitle, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    if (AuthRepository.canDeleteStaff) {
+                        OutlinedButton(
+                            onClick = { confirmDelete = true },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, Color(0xFFC62828))
+                        ) {
+                            Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFC62828))
+                            Spacer(Modifier.width(8.dp))
+                            Text(tr("Eliminar"), color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
         }
     }
 
-    if (confirmDelete && worker != null) {
+    if (confirmDelete && worker != null && AuthRepository.canDeleteStaff) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(tr("Eliminar trabajador")) },

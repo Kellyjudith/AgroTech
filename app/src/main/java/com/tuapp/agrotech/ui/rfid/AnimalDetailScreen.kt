@@ -68,6 +68,7 @@ import com.tuapp.agrotech.ui.common.FormSectionTitle
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
 import com.tuapp.agrotech.data.weightLabel
+import com.tuapp.agrotech.data.AuthRepository
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -176,13 +177,15 @@ fun AnimalDetailScreen(id: String, onBack: () -> Unit, onEdit: () -> Unit, onHom
                 Spacer(Modifier.width(8.dp))
                 Text(tr("Volver al Inicio"), color = AgroTitle, fontWeight = FontWeight.SemiBold)
             }
-            TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("Eliminar animal"), color = Color(0xFFC62828))
+            if (AuthRepository.canDeleteAnimals) {
+                TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(tr("Eliminar animal"), color = Color(0xFFC62828))
+                }
             }
         }
     }
 
-    if (confirmDelete && animal != null) {
+    if (confirmDelete && animal != null && AuthRepository.canDeleteAnimals) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(tr("Eliminar animal")) },
