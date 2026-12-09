@@ -63,6 +63,7 @@ import com.tuapp.agrotech.ui.common.AgroTopBar
 import com.tuapp.agrotech.ui.common.SegmentedPill
 import com.tuapp.agrotech.ui.common.SettingRow
 import com.tuapp.agrotech.ui.common.SettingsSectionLabel
+import com.tuapp.agrotech.ui.common.UserAvatar
 import com.tuapp.agrotech.ui.common.tr
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroOrange
@@ -113,22 +114,34 @@ fun ProfileScreen(
 
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-
-                    Text(
-                        user?.name ?: tr("Usuario"),
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 22.sp,
-                        modifier = Modifier.weight(1f)
+                    UserAvatar(
+                        name = user?.name ?: tr("Usuario"),
+                        photoBase64 = user?.photoBase64 ?: "",
+                        fontSize = 18.sp,
+                        backgroundColor = Color.White.copy(alpha = 0.22f),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(1.5.dp, Color.White.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape)
                     )
 
-                    Text(
-                        user?.email ?: "",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 12.sp
-                    )
+                    Spacer(Modifier.width(12.dp))
+
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            user?.name ?: tr("Usuario"),
+                            color = Color.White,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp
+                        )
+
+                        Text(
+                            user?.email ?: "",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 12.sp
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(10.dp))

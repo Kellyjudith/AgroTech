@@ -22,6 +22,14 @@ import com.tuapp.agrotech.ui.theme.AgroBorder
 
 import com.tuapp.agrotech.ui.common.tr
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,12 +69,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -76,22 +86,46 @@ import com.tuapp.agrotech.data.SettingsRepository
 import com.tuapp.agrotech.ui.common.AgroButton
 import com.tuapp.agrotech.ui.common.AgroField
 import com.tuapp.agrotech.ui.common.FormCard
+import com.tuapp.agrotech.ui.common.UserAvatar
 import com.tuapp.agrotech.ui.theme.AgroGreen
 import com.tuapp.agrotech.ui.theme.AgroGreenDark
 import com.tuapp.agrotech.ui.theme.AgroOrange
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 @Composable
 fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val user = AuthRepository.currentUser
     var name by remember { mutableStateOf(user?.name ?: "") }
     var email by remember { mutableStateOf(user?.email ?: "") }
     var phone by remember { mutableStateOf(user?.phone ?: "") }
     var location by remember { mutableStateOf(user?.location ?: "") }
+    var photoBase64 by remember { mutableStateOf(user?.photoBase64 ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
-    val initials = name.split(" ").filter { it.isNotBlank() }.take(2)
-        .map { it.first() }.joinToString("").uppercase().ifBlank { "?" }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val encoded = withContext(Dispatchers.IO) { encodeAvatarBase64(context, uri) }
+            if (encoded != null) {
+                photoBase64 = encoded
+                error = null
+            } else {
+                error = tr("No se pudo cargar la foto")
+            }
+        }
+    }
+    val openPhotoPicker = {
+        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
     val userCode = "ATP-%04d".format((user?.id?.toIntOrNull() ?: 0) + 428)
 
     Column(Modifier.fillMaxSize()) {
@@ -125,18 +159,24 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
                 .padding(16.dp)
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(120.dp)) {
+                Box(
+                    Modifier
+                        .size(120.dp)
+                        .clickable(onClick = openPhotoPicker)
+                ) {
                     Box(
                         Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
                             .border(4.dp, Color(0xFFCDEBDC), CircleShape)
                             .padding(6.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF5B6EE1)),
-                        contentAlignment = Alignment.Center
                     ) {
-                        Text(initials, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 40.sp)
+                        UserAvatar(
+                            name = name,
+                            photoBase64 = photoBase64,
+                            fontSize = 40.sp,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                     Box(
                         Modifier
@@ -149,7 +189,13 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
                         Icon(Icons.Default.CameraAlt, contentDescription = tr("Cambiar foto"), tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                if (photoBase64.isNotBlank()) {
+                    TextButton(onClick = { photoBase64 = "" }) {
+                        Text(tr("Quitar foto"), color = AgroTextMuted, fontSize = 12.sp)
+                    }
+                } else {
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text(tr("ID DE USUARIO: {0}", userCode), color = AgroTextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
 
@@ -245,7 +291,7 @@ fun EditProfileScreen(onBack: () -> Unit, onSecurity: () -> Unit) {
                         // Se guarda en Firestore (colección users)
                         saving = true
                         error = null
-                        AuthRepository.updateProfile(name.trim(), phone.trim(), location.trim()) { result ->
+                        AuthRepository.updateProfile(name.trim(), phone.trim(), location.trim(), photoBase64) { result ->
                             saving = false
                             if (result == null) onBack() else error = tr(result)
                         }
@@ -275,3 +321,21 @@ private fun LabeledField(
     }
     AgroField(value = value, onValueChange = onChange, placeholder = label, keyboardType = keyboardType)
 }
+
+/** Decodifica la imagen seleccionada, la escala a un máximo de 256 px y la comprime en JPEG Base64. */
+private fun encodeAvatarBase64(context: Context, uri: Uri): String? = runCatching {
+    val source = ImageDecoder.createSource(context.contentResolver, uri)
+    val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+        val longest = max(info.size.width, info.size.height)
+        if (longest > 256) {
+            val scale = 256f / longest
+            decoder.setTargetSize(
+                (info.size.width * scale).roundToInt().coerceAtLeast(1),
+                (info.size.height * scale).roundToInt().coerceAtLeast(1)
+            )
+        }
+    }
+    val out = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.JPEG, 78, out)
+    Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+}.getOrNull()

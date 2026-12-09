@@ -20,7 +20,8 @@ data class User(
     val email: String,
     val role: String,
     val phone: String = "",
-    val location: String = ""
+    val location: String = "",
+    val photoBase64: String = ""
 )
 
 /**
@@ -94,7 +95,8 @@ object AuthRepository {
                     email = fu.email ?: d.getString("email") ?: "",
                     role = d.getString("role") ?: "",
                     phone = d.getString("phone") ?: "",
-                    location = d.getString("location") ?: ""
+                    location = d.getString("location") ?: "",
+                    photoBase64 = d.getString("photoBase64") ?: ""
                 )
                 onDone()
             }
@@ -111,7 +113,7 @@ object AuthRepository {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnSuccessListener { result ->
                 val uid = result.user?.uid ?: return@addOnSuccessListener onResult("No se pudo crear la cuenta")
-                val data = mapOf("name" to name, "email" to email, "role" to role, "phone" to "", "location" to "")
+                val data = mapOf("name" to name, "email" to email, "role" to role, "phone" to "", "location" to "", "photoBase64" to "")
                 currentUser = User(uid, name, email, role)
                 userDoc(uid).set(data)
                     .addOnSuccessListener { onResult(null) }
@@ -138,12 +140,26 @@ object AuthRepository {
         currentUser = null
     }
 
-    fun updateProfile(name: String, phone: String, location: String, onResult: (String?) -> Unit) {
+    fun updateProfile(
+        name: String,
+        phone: String,
+        location: String,
+        photoBase64: String? = null,
+        onResult: (String?) -> Unit
+    ) {
         val cu = currentUser ?: return onResult("No hay sesión activa")
+        val nextPhoto = photoBase64 ?: cu.photoBase64
+        val data = mutableMapOf<String, Any>(
+            "name" to name,
+            "phone" to phone,
+            "location" to location,
+            "email" to cu.email
+        )
+        if (photoBase64 != null) data["photoBase64"] = photoBase64
         userDoc(cu.id)
-            .set(mapOf("name" to name, "phone" to phone, "location" to location, "email" to cu.email), SetOptions.merge())
+            .set(data, SetOptions.merge())
             .addOnSuccessListener {
-                currentUser = cu.copy(name = name, phone = phone, location = location)
+                currentUser = cu.copy(name = name, phone = phone, location = location, photoBase64 = nextPhoto)
                 onResult(null)
             }
             .addOnFailureListener { onResult(message(it)) }
